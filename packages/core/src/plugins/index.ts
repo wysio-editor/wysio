@@ -1,5 +1,8 @@
+import { alignment } from './alignment';
 import { base } from './base';
 import { blockquote, hardBreak, horizontalRule } from './blocks';
+import { clearFormattingPlugin } from './clear-formatting';
+import { highlight, textColor } from './color';
 import { heading } from './heading';
 import { history } from './history';
 import { image } from './image';
@@ -11,12 +14,14 @@ import { placeholder } from './placeholder';
 import { table } from './table';
 
 export {
+  alignment,
   base,
   blockquote,
   bold,
   code,
   hardBreak,
   heading,
+  highlight,
   history,
   horizontalRule,
   image,
@@ -27,6 +32,7 @@ export {
   placeholder,
   strike,
   table,
+  textColor,
   underline,
 };
 export {
@@ -45,6 +51,25 @@ export {
 } from './image';
 export { createTable, insertTable, MAX_TABLE_SIZE, openTableMenu, toggleHeaderRow } from './table';
 export { cleanPastedHTML } from './paste';
+export {
+  ALIGNMENTS,
+  isAlignmentActive,
+  openAlignmentMenu,
+  setAlignment,
+  type Alignment,
+} from './alignment';
+export {
+  activeColor,
+  DEFAULT_HIGHLIGHT_COLORS,
+  DEFAULT_TEXT_COLORS,
+  normalizeColor,
+  paletteCSS,
+  removeColorMark,
+  setColorMark,
+  type ColorOptions,
+  type PaletteColor,
+} from './color';
+export { clearFormatting, clearFormattingPlugin, FORMATTING_ATTRIBUTES } from './clear-formatting';
 export { openLinkDialog, removeLink, setLink, type LinkAttrs } from './link';
 
 /**
@@ -66,6 +91,10 @@ export const defaultPlugins = [
   underline,
   strike,
   code,
+  textColor(),
+  highlight(),
+  alignment,
+  clearFormattingPlugin,
   paste,
   history,
   placeholder,

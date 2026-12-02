@@ -14,5 +14,7 @@ export default defineConfig({
       { find: /^wysio$/, replacement: core('index.ts') },
     ],
   },
-  server: { port: 5173, strictPort: true },
+  // Not Vite's default 5173, so it doesn't clash with other local projects.
+  server: { port: 5180, strictPort: true },
+  preview: { port: 5180, strictPort: true },
 });

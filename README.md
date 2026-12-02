@@ -17,7 +17,7 @@ Requires Node 22+ (see `.nvmrc`) and npm.
 
 ```sh
 npm install
-npm run dev         # demo app on http://localhost:5173
+npm run dev         # demo app on http://localhost:5180
 npm run lint        # ESLint + Prettier check
 npm run typecheck
 npm test            # Vitest (jsdom)
