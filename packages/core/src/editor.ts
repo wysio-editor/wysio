@@ -1,13 +1,20 @@
 import { baseKeymap } from 'prosemirror-commands';
 import { inputRules, undoInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
-import type { Schema } from 'prosemirror-model';
+import type { Node as PMNode, Schema } from 'prosemirror-model';
 import { EditorState, type Command, type Plugin, type Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
-import { createDoc, isDocEmpty, serializeHTML, type Content, type JSONContent } from './content';
+import {
+  createDoc,
+  isDocEmpty,
+  normalizeDoc,
+  serializeHTML,
+  type Content,
+  type JSONContent,
+} from './content';
 import { Emitter } from './emitter';
 import { defaultMessages, type Messages } from './messages';
-import type { PluginContext, ToolbarItem, WysioPlugin } from './plugin';
+import type { ContentFormatHandler, PluginContext, ToolbarItem, WysioPlugin } from './plugin';
 import { defaultPlugins } from './plugins';
 import type { UploadHandler } from './plugins/image';
 import { buildSchema } from './schema';
@@ -40,9 +47,20 @@ export const defaultToolbar = [
   'redo',
 ];
 
+/** Text formats for content: HTML, a ProseMirror JSON string, or one added by a plugin (`markdown`). */
+export type ContentFormat = 'html' | 'json' | 'markdown' | (string & {});
+
 export interface EditorOptions {
-  /** Initial content: HTML string or ProseMirror JSON. Defaults to the element's HTML (or a textarea's value). */
+  /**
+   * Initial content: a string in `format` (HTML by default) or a ProseMirror JSON object.
+   * Defaults to the element's HTML (or a textarea's value).
+   */
   content?: Content;
+  /**
+   * How string content (the `content` option, a textarea's value) is read, and what is
+   * written back to a textarea. `markdown` needs the markdown plugin. Default `html`.
+   */
+  format?: ContentFormat;
   /** Toolbar item names, with `'|'` as separator. `false` hides the toolbar. */
   toolbar?: readonly string[] | false;
   /**
@@ -100,6 +118,7 @@ export class Editor {
   private readonly toolbar: Toolbar | null = null;
   private readonly textarea: HTMLTextAreaElement | null = null;
   private readonly plugins: readonly WysioPlugin[];
+  private readonly formats = new Map<string, ContentFormatHandler>();
   private editable: boolean;
   private currentMode: EditorMode = 'wysiwyg';
   private destroyed = false;
@@ -129,6 +148,11 @@ export class Editor {
     const doc = this.dom.ownerDocument;
 
     const ctx: PluginContext = { schema: this.schema, editor: this };
+    for (const plugin of this.plugins) {
+      for (const [name, handler] of Object.entries(plugin.formats?.(ctx) ?? {})) {
+        this.formats.set(name, handler);
+      }
+    }
     const mount = doc.createElement('div');
     mount.className = 'wysio-body';
     this.dom.appendChild(mount);
@@ -136,7 +160,7 @@ export class Editor {
     const id = `wysio-${++editorCount}`;
     this.view = new EditorView(mount, {
       state: EditorState.create({
-        doc: createDoc(this.schema, initial, doc),
+        doc: this.parseContent(initial, options.format),
         plugins: this.createProseMirrorPlugins(ctx),
       }),
       editable: () => this.editable,
@@ -207,7 +231,7 @@ export class Editor {
   }
 
   private syncTextarea(): void {
-    if (this.textarea) this.textarea.value = this.getHTML();
+    if (this.textarea) this.textarea.value = this.serialize(this.options.format ?? 'html');
   }
 
   get state(): EditorState {
@@ -251,15 +275,60 @@ export class Editor {
     return this.view.state.doc.toJSON() as JSONContent;
   }
 
+  /** Markdown (needs the markdown plugin from `wysio/markdown`). Lossy: see its docs. */
+  getMarkdown(): string {
+    return this.serialize('markdown');
+  }
+
+  /** The content as a string in the given format. */
+  serialize(format: ContentFormat): string {
+    if (format === 'html') return this.getHTML();
+    if (format === 'json') return this.isEmpty ? '' : JSON.stringify(this.getJSON());
+    const handler = this.formatHandler(format);
+    return this.isEmpty ? '' : handler.serialize(this.view.state.doc);
+  }
+
+  private formatHandler(format: string): ContentFormatHandler {
+    const handler = this.formats.get(format);
+    if (!handler) {
+      const hint =
+        format === 'markdown'
+          ? " Add it with: import { markdown } from 'wysio/markdown'; plugins: [markdown()]"
+          : '';
+      throw new Error(`[wysio] No plugin provides the "${format}" format.${hint}`);
+    }
+    return handler;
+  }
+
+  /** Builds a sanitised document from content: an object is JSON, a string is read as `format`. */
+  private parseContent(content: Content, format: ContentFormat = 'html'): PMNode {
+    const doc = this.dom.ownerDocument;
+    if (typeof content !== 'string' || content === '' || format === 'html') {
+      return createDoc(this.schema, content, doc);
+    }
+    if (format === 'json') return createDoc(this.schema, JSON.parse(content) as JSONContent, doc);
+    return normalizeDoc(this.schema, this.formatHandler(format).parse(content, this.schema), doc);
+  }
+
   getText(): string {
     const { doc } = this.view.state;
     return doc.textBetween(0, doc.content.size, '\n\n');
   }
 
-  /** Replaces the content and resets undo history. Emits `change` only when `emitChange` is set. */
-  setContent(content: Content, { emitChange = false } = {}): void {
+  /**
+   * Replaces the content and resets undo history. A string is read as `format`
+   * (default: the editor's `format` option, else HTML). Emits `change` only when
+   * `emitChange` is set.
+   */
+  setContent(
+    content: Content,
+    {
+      emitChange = false,
+      format = this.options.format,
+    }: { emitChange?: boolean; format?: ContentFormat } = {},
+  ): void {
     const state = EditorState.create({
-      doc: createDoc(this.schema, content, this.dom.ownerDocument),
+      doc: this.parseContent(content, format),
       plugins: this.view.state.plugins,
     });
     this.view.updateState(state);

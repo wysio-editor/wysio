@@ -6,6 +6,7 @@ import {
   version,
   type UploadHandler,
 } from 'wysio';
+import { markdown } from 'wysio/markdown';
 import 'wysio/style.css';
 import './demo.css';
 
@@ -47,12 +48,13 @@ const editor = createEditor($('#editor'), {
   // The source view is opt-in: add it after the default items.
   toolbar: [...defaultToolbar, '|', 'source'],
   // The demo has no server, so uploads come back as data URLs.
-  plugins: [image({ allowDataUrls: true })],
+  plugins: [image({ allowDataUrls: true }), markdown()],
   onChange: render,
 });
 
 function render() {
   $('#html-output').textContent = editor.getHTML();
+  $('#markdown-output').textContent = editor.getMarkdown();
   $('#json-output').textContent = JSON.stringify(editor.getJSON(), null, 2);
 }
 render();

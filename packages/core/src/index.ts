@@ -2,6 +2,7 @@ export {
   createEditor,
   defaultToolbar,
   Editor,
+  type ContentFormat,
   type EditorErrorInfo,
   type EditorEvents,
   type EditorMode,
@@ -9,6 +10,7 @@ export {
 } from './editor';
 export {
   definePlugin,
+  type ContentFormatHandler,
   type PluginContext,
   type ToolbarButton,
   type ToolbarItem,

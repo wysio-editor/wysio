@@ -31,6 +31,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/wysio.js"
     },
+    "./markdown": {
+      "types": "./dist/markdown/index.d.ts",
+      "import": "./dist/markdown.js"
+    },
     "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
   },
@@ -41,18 +45,20 @@
     "*.css"
   ],
   "scripts": {
-    "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json",
+    "build": "vite build && vite build --mode iife && vite build --mode iife-full && tsc -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "markdown-it": "^15.0.3",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-dropcursor": "^1.8.4",
     "prosemirror-gapcursor": "^1.4.1",
     "prosemirror-history": "^1.5.2",
     "prosemirror-inputrules": "^1.7.0",
     "prosemirror-keymap": "^1.2.3",
+    "prosemirror-markdown": "^1.14.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-schema-list": "^1.6.1",
     "prosemirror-state": "^1.4.4",

@@ -52,7 +52,7 @@ defineWysioElement(); // registers <wysio-editor>
 </form>
 ```
 
-It is form-associated, has a `value` property and fires `change`. The CDN build (`wysio.iife.js`) registers it automatically and exposes `window.Wysio`.
+It is form-associated, has a `value` property and fires `change`. The CDN builds (`wysio.iife.js`, or `wysio.full.iife.js` with Markdown) register it automatically and expose `window.Wysio`.
 
 ### Images
 
@@ -95,6 +95,29 @@ createEditor(el, { toolbar: [...defaultToolbar, '|', 'source'] });
 ```
 
 Edits in the textarea are parsed through the schema as you type, so they are sanitised exactly like `setContent()`, and `getHTML()`, the `change` event and form sync stay current while the source view is open. Other toolbar items are disabled meanwhile. `editor.mode` is `'wysiwyg'` or `'source'`, with a `mode` event; `formatHTML(html)` is exported.
+
+### Markdown
+
+Markdown is an opt-in entry point, so apps that don't use it don't load `markdown-it`:
+
+```ts
+import { createEditor } from 'wysio';
+import { markdown } from 'wysio/markdown';
+
+const editor = createEditor(el, { plugins: [markdown()] });
+editor.setContent('# Hello\n\n*world*', { format: 'markdown' });
+editor.getMarkdown();
+
+// Or read and write Markdown by default, also for a textarea:
+createEditor(textarea, { plugins: [markdown()], format: 'markdown' });
+```
+
+CommonMark plus GFM tables and strikethrough. Markdown input is sanitised exactly like HTML input; raw HTML in Markdown is kept as literal text. The conversion is **lossy** in both directions:
+
+- Output drops underline, text colour, highlight, alignment, link targets and image size/alignment. GFM tables always get a header row (the first row), cells are flattened to one line, and merged cells are padded with empty cells.
+- Input has no code block node: fenced and indented code become a paragraph of inline code lines. Headings 5 and 6 become heading 4.
+
+`parseMarkdown(md, schema)` and `serializeMarkdown(doc)` are exported too. On a CDN, use `wysio.full.iife.js` for Markdown (`Wysio.markdown()`); the default `wysio.iife.js` leaves it out (about 45 kB gzip smaller).
 
 ### Paste
 

@@ -1,5 +1,5 @@
 import type { InputRule } from 'prosemirror-inputrules';
-import type { MarkSpec, NodeSpec, Schema } from 'prosemirror-model';
+import type { MarkSpec, Node as PMNode, NodeSpec, Schema } from 'prosemirror-model';
 import type { Command, EditorState, Plugin } from 'prosemirror-state';
 import type { Editor } from './editor';
 
@@ -44,6 +44,13 @@ export interface ToolbarSelect extends ToolbarItemBase {
 
 export type ToolbarItem = ToolbarButton | ToolbarSelect;
 
+/** A text format a plugin can read and write (e.g. Markdown). */
+export interface ContentFormatHandler {
+  /** Parses text into a document. The editor sanitises the result like HTML input. */
+  parse: (text: string, schema: Schema) => PMNode;
+  serialize: (doc: PMNode) => string;
+}
+
 export interface WysioPlugin {
   /** Unique name. */
   name: string;
@@ -63,6 +70,8 @@ export interface WysioPlugin {
   keymap?: (ctx: PluginContext) => Record<string, Command>;
   /** Markdown-style input rules. */
   inputRules?: (ctx: PluginContext) => InputRule[];
+  /** Text formats this plugin adds, keyed by name (e.g. `markdown`). */
+  formats?: (ctx: PluginContext) => Record<string, ContentFormatHandler>;
   /** Any other ProseMirror plugins. */
   prosemirrorPlugins?: (ctx: PluginContext) => Plugin[];
 }
