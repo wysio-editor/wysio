@@ -1,0 +1,56 @@
+{
+  "name": "@wysio/vue",
+  "version": "0.0.0",
+  "description": "Vue 3 component for Wysio Editor, the ProseMirror-based WYSIWYG editor.",
+  "license": "MIT",
+  "author": "EveraertCooreman",
+  "homepage": "https://www.wysio-editor.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wysio-editor/wysio.git",
+    "directory": "packages/vue"
+  },
+  "bugs": "https://github.com/wysio-editor/wysio/issues",
+  "keywords": [
+    "wysiwyg",
+    "editor",
+    "rich-text",
+    "prosemirror",
+    "vue",
+    "vue3"
+  ],
+  "type": "module",
+  "main": "./dist/wysio-vue.js",
+  "module": "./dist/wysio-vue.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/wysio-vue.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
+  },
+  "dependencies": {
+    "wysio": "^0.1.0-alpha.0"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "^2.6.0",
+    "vue": "^3.5.46"
+  }
+}
