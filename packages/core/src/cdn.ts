@@ -4,4 +4,6 @@ import { defineWysioElement } from './web-component';
 
 export * from './index';
 
+// Called explicitly in each CDN entry: the package is marked side-effect free, so a
+// call in a re-exported module could be dropped by the bundler.
 defineWysioElement();

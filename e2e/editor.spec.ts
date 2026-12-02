@@ -99,6 +99,6 @@ test('web component submits its value with the form', async ({ page }) => {
   await wc.click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('From the form');
-  await page.getByRole('button', { name: 'Submit' }).click();
+  await page.locator('#form').getByRole('button', { name: 'Submit' }).click();
   await expect(page.getByTestId('form-output')).toHaveText('body = <p>From the form</p>');
 });

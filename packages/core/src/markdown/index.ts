@@ -8,6 +8,7 @@ import {
   type ParseSpec,
 } from 'prosemirror-markdown';
 import { definePlugin, type WysioPlugin } from '../plugin';
+import { registerPlugin } from '../registry';
 
 type Tokenizer = InstanceType<typeof MarkdownIt>;
 type Token = ReturnType<Tokenizer['parse']>[number];
@@ -277,3 +278,6 @@ export function markdown(): WysioPlugin {
     }),
   });
 }
+
+// Lets JSON configuration enable it by name: plugins: ['markdown'].
+registerPlugin('markdown', markdown);

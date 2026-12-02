@@ -2,7 +2,10 @@ import { createEditor, type Editor } from './editor';
 
 /** Public shape of the `<wysio-editor>` element. */
 export interface WysioEditorElement extends HTMLElement {
-  /** Current HTML (sanitised). Setting it replaces the content without emitting `change`. */
+  /**
+   * Current content, sanitised, in the `format` attribute's format (default HTML).
+   * Setting it replaces the content without emitting `change`.
+   */
   value: string;
   /** The underlying editor, available while the element is connected. */
   readonly editor: Editor | null;
@@ -35,21 +38,31 @@ function createElementClass(): CustomElementConstructor {
       return this.#editor;
     }
 
+    /** Content format of `value` and the submitted form value (`format` attribute). */
+    get #format(): string {
+      return this.getAttribute('format') || 'html';
+    }
+
+    /** Whether the browser supports form-associated custom elements. */
+    get #formAssociated(): boolean {
+      return typeof this.#internals?.setFormValue === 'function';
+    }
+
     get value(): string {
       return this.#editor
-        ? this.#editor.getHTML()
+        ? this.#editor.serialize(this.#format)
         : (this.#value ?? this.getAttribute('value') ?? '');
     }
 
     set value(value: string) {
-      const html = value == null ? '' : String(value);
-      if (this.#editor) this.#editor.setContent(html);
-      else this.#value = html;
+      const text = value == null ? '' : String(value);
+      if (this.#editor) this.#editor.setContent(text);
+      else this.#value = text;
       this.#syncForm();
     }
 
     get form(): HTMLFormElement | null {
-      return this.#internals?.form ?? null;
+      return this.#internals?.form ?? this.closest('form');
     }
 
     get name(): string {
@@ -59,8 +72,14 @@ function createElementClass(): CustomElementConstructor {
     connectedCallback(): void {
       if (this.#editor) return;
       const toolbar = this.getAttribute('toolbar');
+      const plugins = this.getAttribute('plugins');
       this.#editor = createEditor(this, {
         content: this.#value ?? this.getAttribute('value') ?? '',
+        format: this.#format,
+        plugins: plugins ? plugins.split(/[\s,]+/).filter(Boolean) : undefined,
+        // Without form-associated custom elements (older browsers), submit through a
+        // hidden input instead.
+        name: this.#formAssociated ? undefined : this.getAttribute('name') || undefined,
         placeholder: this.getAttribute('placeholder') ?? undefined,
         locale: this.getAttribute('locale') ?? undefined,
         ariaLabel: this.getAttribute('aria-label') ?? undefined,
@@ -83,7 +102,7 @@ function createElementClass(): CustomElementConstructor {
     disconnectedCallback(): void {
       if (!this.#editor) return;
       // Keep the value so the element can be moved in the DOM.
-      this.#value = this.#editor.getHTML();
+      this.#value = this.#editor.serialize(this.#format);
       this.#editor.destroy();
       this.#editor = null;
       this.innerHTML = '';
@@ -92,7 +111,7 @@ function createElementClass(): CustomElementConstructor {
     attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
       if (oldValue === newValue || !this.#editor) return;
       if (name === 'value') {
-        if ((newValue ?? '') !== this.#editor.getHTML()) this.value = newValue ?? '';
+        if ((newValue ?? '') !== this.value) this.value = newValue ?? '';
       } else if ((BOOLEAN_ATTRS as readonly string[]).includes(name)) {
         this.#editor.setEditable(this.#isEditable());
       }
@@ -116,7 +135,7 @@ function createElementClass(): CustomElementConstructor {
     }
 
     #syncForm(): void {
-      this.#internals?.setFormValue?.(this.value);
+      if (this.#formAssociated) this.#internals!.setFormValue(this.value);
     }
   };
 }

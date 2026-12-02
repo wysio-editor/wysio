@@ -55,6 +55,24 @@
         </form>
         <pre id="form-output" data-testid="form-output"></pre>
       </section>
+
+      <section>
+        <h2>Plain HTML form: data-wysio + autoInit()</h2>
+        <form id="plain-form">
+          <input name="title" value="My page" />
+          <div
+            data-wysio
+            data-wysio-options='{"name":"body","format":"markdown","plugins":["markdown"],"toolbar":["bold","italic","|","bulletList","link"]}'
+          >
+            <p>Stored as <strong>Markdown</strong> in a hidden input.</p>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Submit</button>
+            <button type="reset">Reset</button>
+          </div>
+        </form>
+        <pre id="plain-output" data-testid="plain-output"></pre>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

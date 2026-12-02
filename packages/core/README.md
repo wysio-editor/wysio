@@ -39,6 +39,39 @@ editor.destroy();
 
 Passing a `<textarea>` keeps its value in sync, so plain form posts work.
 
+### Forms
+
+```ts
+createEditor('#editor', { name: 'body' }); // hidden <input name="body"> kept in sync
+createEditor('#editor', { name: 'body', format: 'markdown', plugins: [markdown()] }); // submit Markdown
+```
+
+`format` (`'html'` default, `'json'`, `'markdown'`) decides what is submitted; the `content` option and a textarea's value are read in that format, while an element's existing HTML is always read as HTML. With a `<textarea>` target, `name` names the textarea. Resetting the form restores the initial content.
+
+Server-rendered pages can use `autoInit()`, which turns every `[data-wysio]` element into an editor with options from `data-wysio-options` (JSON). Pass what JSON can't hold, such as the upload adapter, as defaults:
+
+```html
+<form method="post">
+  <div
+    data-wysio
+    data-wysio-options='{"name":"body","locale":"nl","toolbar":["bold","italic","|","link"]}'
+  >
+    <p>Existing content</p>
+  </div>
+  <textarea
+    name="notes"
+    data-wysio
+    data-wysio-options='{"format":"markdown","plugins":["markdown"]}'
+  ></textarea>
+</form>
+<script src="wysio.full.iife.js"></script>
+<script>
+  Wysio.autoInit({ upload: myUploadAdapter });
+</script>
+```
+
+It skips elements that already have an editor (safe to call again after the page changes), logs and skips elements it cannot set up, and `getEditor(element)` returns an element's editor. Plugins can be named in JSON once registered with `registerPlugin(name, factory)`; importing `wysio/markdown` (or using `wysio.full.iife.js`) registers `markdown`.
+
 ### Web component
 
 ```ts
@@ -52,7 +85,7 @@ defineWysioElement(); // registers <wysio-editor>
 </form>
 ```
 
-It is form-associated, has a `value` property and fires `change`. The CDN builds (`wysio.iife.js`, or `wysio.full.iife.js` with Markdown) register it automatically and expose `window.Wysio`.
+It is form-associated (with a hidden input as fallback in browsers without `ElementInternals`), has a `value` property in its `format` attribute's format, takes `name`, `format`, `locale`, `plugins`, `placeholder`, `toolbar`, `readonly` and `disabled` attributes, and fires `change`. The CDN builds (`wysio.iife.js`, or `wysio.full.iife.js` with Markdown) register it automatically and expose `window.Wysio`.
 
 ### Images
 
