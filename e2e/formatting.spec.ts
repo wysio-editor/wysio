@@ -98,3 +98,30 @@ test('applies a custom palette from JSON options, with its CSS', async ({ page }
     'rgb(255, 243, 191)',
   );
 });
+
+test('displays stored content with .wysio-prose, without editor chrome', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() =>
+    (window as unknown as { editor: { setContent(c: string, o: object): void } }).editor.setContent(
+      '<p class="wysio-align-center">c</p><blockquote><p>q</p></blockquote>' +
+        '<p><img src="/x.png" alt="x" class="wysio-image-left"><code>k</code></p>' +
+        '<table><tbody><tr><th><p>h</p></th></tr></tbody></table>',
+      { emitChange: true },
+    ),
+  );
+  const prose = page.getByTestId('prose-output');
+  await expect(prose.locator('p.wysio-align-center')).toHaveCSS('text-align', 'center');
+  await expect(prose.locator('img.wysio-image-left')).toHaveCSS('float', 'left');
+  await expect(prose.locator('blockquote')).toHaveCSS('border-left-style', 'solid');
+  await expect(prose.locator('code')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(prose.locator('th')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // None of the editing area's chrome.
+  await expect(prose).toHaveCSS('padding-top', '0px');
+  await expect(prose).toHaveCSS('min-height', /^(0px|auto)$/);
+  await expect(prose).toHaveCSS('white-space', 'normal');
+
+  // The editing area itself looks the same as before.
+  const content = page.locator('#editor .wysio-content');
+  await expect(content.locator('img.wysio-image-left')).toHaveCSS('float', 'left');
+  await expect(content).toHaveCSS('white-space', /break-spaces|pre-wrap/);
+});

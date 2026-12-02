@@ -5,15 +5,24 @@ import pkg from './package.json' with { type: 'json' };
 
 const src = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
 
-/** Ship the theme stylesheet as-is; it is imported separately via `wysio/style.css`. */
-function emitStylesheet(): Plugin {
+/**
+ * Ships the stylesheets as-is: `wysio/style.css` (editor + content) and
+ * `wysio/prose.css` (content only, for pages that display stored HTML). The
+ * `@import` of prose.css in style.css is inlined, so style.css stays one file.
+ */
+function emitStylesheets(): Plugin {
   return {
-    name: 'wysio:emit-stylesheet',
+    name: 'wysio:emit-stylesheets',
     generateBundle() {
+      const prose = readFileSync(src('prose.css'), 'utf8');
+      const style = readFileSync(src('style.css'), 'utf8');
+      const importRule = "@import './prose.css';";
+      if (!style.includes(importRule)) throw new Error(`style.css must contain ${importRule}`);
+      this.emitFile({ type: 'asset', fileName: 'prose.css', source: prose });
       this.emitFile({
         type: 'asset',
         fileName: 'style.css',
-        source: readFileSync(src('style.css')),
+        source: style.replace(importRule, prose),
       });
     },
   };
@@ -28,7 +37,7 @@ export default defineConfig(({ mode }) => {
   const iife = mode === 'iife' || mode === 'iife-full';
   const full = mode === 'iife-full';
   return {
-    plugins: iife ? [] : [emitStylesheet()],
+    plugins: iife ? [] : [emitStylesheets()],
     define: { __WYSIO_VERSION__: JSON.stringify(pkg.version) },
     build: {
       // First (ESM) pass cleans dist/, the IIFE pass adds to it.

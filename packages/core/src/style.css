@@ -1,4 +1,6 @@
 /* Wysio Editor theme. Override any --wysio-* variable to customise. */
+@import './prose.css';
+
 .wysio {
   --wysio-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --wysio-font-size: 1rem;
@@ -6,19 +8,14 @@
   --wysio-radius: 8px;
   --wysio-bg: #ffffff;
   --wysio-fg: #1f2328;
-  --wysio-muted: #6e7781;
-  --wysio-border: #d0d7de;
-  --wysio-accent: #2563eb;
   --wysio-focus-ring: color-mix(in srgb, var(--wysio-accent) 40%, transparent);
   --wysio-toolbar-bg: #f6f8fa;
+  --wysio-table-header-bg: var(--wysio-toolbar-bg);
   --wysio-tool-hover: rgb(0 0 0 / 0.06);
   --wysio-tool-active-bg: color-mix(in srgb, var(--wysio-accent) 14%, transparent);
   /* Darker than the accent so pressed menu items keep 4.5:1 text contrast. */
   --wysio-tool-active-fg: #1d4ed8;
   --wysio-button-primary-fg: #ffffff;
-  --wysio-code-bg: rgb(0 0 0 / 0.06);
-  --wysio-quote-border: #d0d7de;
-  --wysio-link: var(--wysio-accent);
   --wysio-error: #cf222e;
   --wysio-popover-bg: var(--wysio-bg);
   --wysio-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
@@ -41,16 +38,11 @@
 [data-theme='dark'] .wysio {
   --wysio-bg: #0d1117;
   --wysio-fg: #e6edf3;
-  --wysio-muted: #8b949e;
-  --wysio-border: #30363d;
-  --wysio-accent: #4493f8;
   --wysio-tool-active-fg: #79b8ff;
   /* Dark text: white on the lighter dark-mode accent is only about 3:1. */
   --wysio-button-primary-fg: #0d1117;
   --wysio-toolbar-bg: #161b22;
   --wysio-tool-hover: rgb(255 255 255 / 0.08);
-  --wysio-code-bg: rgb(255 255 255 / 0.1);
-  --wysio-quote-border: #3d444d;
   --wysio-error: #f85149;
   --wysio-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   color-scheme: dark;
@@ -180,77 +172,6 @@ wysio-editor {
   outline: 2px solid var(--wysio-accent);
 }
 
-.wysio-content > :first-child {
-  margin-top: 0;
-}
-
-.wysio-content > :last-child {
-  margin-bottom: 0;
-}
-
-.wysio-content p {
-  margin: 0 0 0.75em;
-}
-
-.wysio-content h1,
-.wysio-content h2,
-.wysio-content h3,
-.wysio-content h4 {
-  line-height: 1.25;
-  margin: 1.25em 0 0.5em;
-}
-
-.wysio-content h1 {
-  font-size: 2em;
-}
-
-.wysio-content h2 {
-  font-size: 1.5em;
-}
-
-.wysio-content h3 {
-  font-size: 1.25em;
-}
-
-.wysio-content h4 {
-  font-size: 1em;
-}
-
-.wysio-content ul,
-.wysio-content ol {
-  margin: 0 0 0.75em;
-  padding-left: 1.5em;
-}
-
-.wysio-content li > p {
-  margin: 0.125em 0;
-}
-
-.wysio-content blockquote {
-  margin: 0 0 0.75em;
-  padding-left: 1em;
-  border-left: 3px solid var(--wysio-quote-border);
-  color: var(--wysio-muted);
-}
-
-.wysio-content code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.875em;
-  padding: 0.1em 0.3em;
-  border-radius: 4px;
-  background: var(--wysio-code-bg);
-}
-
-.wysio-content a {
-  color: var(--wysio-link);
-}
-
-.wysio-content hr {
-  border: none;
-  border-top: 1px solid var(--wysio-border);
-  margin: 1.25em 0;
-}
-
 .wysio-content.ProseMirror-focused hr.ProseMirror-selectednode {
   outline-offset: 4px;
 }
@@ -344,13 +265,6 @@ wysio-editor {
   color: var(--wysio-button-primary-fg);
 }
 
-/* Images */
-.wysio-content img {
-  max-width: 100%;
-  height: auto;
-  vertical-align: bottom;
-}
-
 .wysio-content img.ProseMirror-selectednode {
   outline: 2px solid var(--wysio-accent);
   outline-offset: 2px;
@@ -392,57 +306,6 @@ wysio-editor {
 
 .wysio-upload-row[hidden] {
   display: none;
-}
-
-.wysio-content img.wysio-image-left {
-  float: left;
-  margin: 0.25em 1em 0.5em 0;
-}
-
-.wysio-content img.wysio-image-right {
-  float: right;
-  margin: 0.25em 0 0.5em 1em;
-}
-
-.wysio-content img.wysio-image-center {
-  display: block;
-  margin: 0.5em auto;
-}
-
-.wysio-content::after {
-  content: '';
-  display: table;
-  clear: both;
-}
-
-/* Tables */
-.wysio-content table {
-  border-collapse: collapse;
-  table-layout: fixed;
-  width: 100%;
-  margin: 0 0 0.75em;
-  overflow: hidden;
-}
-
-.wysio-content td,
-.wysio-content th {
-  position: relative;
-  min-width: 1em;
-  padding: 0.375em 0.5em;
-  border: 1px solid var(--wysio-border);
-  vertical-align: top;
-  box-sizing: border-box;
-}
-
-.wysio-content th {
-  font-weight: 600;
-  text-align: left;
-  background: var(--wysio-toolbar-bg);
-}
-
-.wysio-content td > p,
-.wysio-content th > p {
-  margin: 0;
 }
 
 .wysio-content .selectedCell::after {
@@ -564,29 +427,6 @@ wysio-editor {
   background: var(--wysio-accent);
 }
 
-/* Alignment (also needed on pages that display the content) */
-.wysio-content .wysio-align-center,
-.wysio-align-center {
-  text-align: center;
-}
-
-.wysio-content .wysio-align-right,
-.wysio-align-right {
-  text-align: right;
-}
-
-.wysio-content .wysio-align-justify,
-.wysio-align-justify {
-  text-align: justify;
-}
-
-/* Highlight */
-.wysio-content mark {
-  color: inherit;
-  padding: 0 0.1em;
-  border-radius: 2px;
-}
-
 /* Menus and palettes */
 .wysio-menu {
   display: grid;
@@ -642,56 +482,6 @@ wysio-editor {
 
 .wysio-palette-remove {
   width: 100%;
-}
-
-/* Default palettes (also needed on pages that display the content) */
-.wysio-color-gray {
-  color: #868e96;
-}
-.wysio-color-red {
-  color: #e03131;
-}
-.wysio-color-orange {
-  color: #e8590c;
-}
-.wysio-color-green {
-  color: #2f9e44;
-}
-.wysio-color-teal {
-  color: #0c8599;
-}
-.wysio-color-blue {
-  color: #1971c2;
-}
-.wysio-color-violet {
-  color: #6741d9;
-}
-.wysio-color-pink {
-  color: #c2255c;
-}
-.wysio-highlight-yellow {
-  background-color: #ffec99;
-}
-.wysio-highlight-green {
-  background-color: #b2f2bb;
-}
-.wysio-highlight-blue {
-  background-color: #a5d8ff;
-}
-.wysio-highlight-pink {
-  background-color: #fcc2d7;
-}
-.wysio-highlight-orange {
-  background-color: #ffd8a8;
-}
-.wysio-highlight-violet {
-  background-color: #d0bfff;
-}
-.wysio-highlight-red {
-  background-color: #ffc9c9;
-}
-.wysio-highlight-gray {
-  background-color: #e9ecef;
 }
 
 /* Source view */
