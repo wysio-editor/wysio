@@ -72,7 +72,12 @@ export interface EditorErrorInfo {
   file?: File;
 }
 
+/** `wysiwyg` is normal editing; `source` is the HTML source view. */
+export type EditorMode = 'wysiwyg' | 'source';
+
 export interface EditorEvents extends Record<string, unknown[]> {
+  /** The editor switched between WYSIWYG and source view. */
+  mode: [editor: Editor, mode: EditorMode];
   change: [editor: Editor];
   focus: [editor: Editor, event: FocusEvent];
   blur: [editor: Editor, event: FocusEvent];
@@ -96,6 +101,7 @@ export class Editor {
   private readonly textarea: HTMLTextAreaElement | null = null;
   private readonly plugins: readonly WysioPlugin[];
   private editable: boolean;
+  private currentMode: EditorMode = 'wysiwyg';
   private destroyed = false;
 
   constructor(target: HTMLElement | string, options: EditorOptions = {}) {
@@ -206,6 +212,20 @@ export class Editor {
 
   get state(): EditorState {
     return this.view.state;
+  }
+
+  /** Current mode. Plugins (e.g. the source view) switch it with {@link setMode}. */
+  get mode(): EditorMode {
+    return this.currentMode;
+  }
+
+  /** Switches the mode flag; the plugin that owns the mode handles the UI. */
+  setMode(mode: EditorMode): void {
+    if (mode === this.currentMode) return;
+    this.currentMode = mode;
+    this.dom.dataset.mode = mode;
+    this.toolbar?.update(this.view.state);
+    this.emitter.emit('mode', this, mode);
   }
 
   get isEditable(): boolean {

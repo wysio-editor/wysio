@@ -4,6 +4,7 @@ export {
   Editor,
   type EditorErrorInfo,
   type EditorEvents,
+  type EditorMode,
   type EditorOptions,
 } from './editor';
 export {
@@ -17,6 +18,7 @@ export {
 export type { Content, JSONContent } from './content';
 export { defaultMessages, type MessageKey, type Messages } from './messages';
 export { sanitizeImageUrl, sanitizeUrl } from './url';
+export { formatHTML } from './format-html';
 export { isMarkActive, findAncestor, getMarkRange, toggleList, toggleWrap } from './commands';
 export * from './plugins';
 export { defineWysioElement, type WysioEditorElement } from './web-component';

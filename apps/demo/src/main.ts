@@ -1,4 +1,11 @@
-import { createEditor, image, defineWysioElement, version, type UploadHandler } from 'wysio';
+import {
+  createEditor,
+  defaultToolbar,
+  image,
+  defineWysioElement,
+  version,
+  type UploadHandler,
+} from 'wysio';
 import 'wysio/style.css';
 import './demo.css';
 
@@ -37,6 +44,8 @@ const editor = createEditor($('#editor'), {
   content: initial,
   placeholder: 'Start writing…',
   upload,
+  // The source view is opt-in: add it after the default items.
+  toolbar: [...defaultToolbar, '|', 'source'],
   // The demo has no server, so uploads come back as data URLs.
   plugins: [image({ allowDataUrls: true })],
   onChange: render,

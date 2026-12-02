@@ -85,6 +85,17 @@ Output is plain `<table><tbody><tr><th|td>`; `colspan`/`rowspan` from pasted con
 
 All formatting is output as `wysio-*` classes (no inline styles), so stored HTML works with a strict Content Security Policy and a simple server-side allowlist. Pages that display the content need the alignment, image and palette rules from `wysio/style.css`.
 
+### Source view
+
+Add `'source'` to the toolbar (it is not in the default set) to switch between the editor and a textarea with indented HTML:
+
+```ts
+import { createEditor, defaultToolbar } from 'wysio';
+createEditor(el, { toolbar: [...defaultToolbar, '|', 'source'] });
+```
+
+Edits in the textarea are parsed through the schema as you type, so they are sanitised exactly like `setContent()`, and `getHTML()`, the `change` event and form sync stay current while the source view is open. Other toolbar items are disabled meanwhile. `editor.mode` is `'wysiwyg'` or `'source'`, with a `mode` event; `formatHTML(html)` is exported.
+
 ### Paste
 
 Pasted HTML (Word, Google Docs, Outlook, web pages) is cleaned before the schema parses it: comments, Office markup, scripts, styles, form controls, `style`/`class`/`id` and empty paragraphs are removed, `span`/`font` are unwrapped, and bold/italic/underline/strike written as inline styles (Google Docs) become tags. Word list paragraphs become flat `<ul>`/`<ol>` lists. Headings, lists, links, tables and images (when the image plugin is enabled) are kept. The aim is clean output, not a faithful copy of the source formatting.
@@ -102,7 +113,7 @@ createEditor(el, {
 
 ### Toolbar items
 
-`heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `table`, `link`, `unlink`, `image`, `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
+`heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `table`, `link`, `unlink`, `image`, `source` (not in the default toolbar), `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
 
 ### Plugins
 
