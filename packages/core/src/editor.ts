@@ -9,6 +9,7 @@ import { Emitter } from './emitter';
 import { defaultMessages, type Messages } from './messages';
 import type { PluginContext, ToolbarItem, WysioPlugin } from './plugin';
 import { defaultPlugins } from './plugins';
+import type { UploadImageHandler } from './plugins/image';
 import { buildSchema } from './schema';
 import { Toolbar } from './toolbar/toolbar';
 
@@ -27,6 +28,7 @@ export const defaultToolbar = [
   'horizontalRule',
   '|',
   'link',
+  'image',
   '|',
   'undo',
   'redo',
@@ -46,6 +48,13 @@ export interface EditorOptions {
   /** Overrides for UI strings (i18n). */
   messages?: Messages;
   onChange?: (editor: Editor) => void;
+  /**
+   * Uploads image files (toolbar, paste, drop) and resolves with the image URL.
+   * Without it, images can only be added by URL.
+   */
+  uploadImage?: UploadImageHandler;
+  /** MIME types accepted for image upload. Defaults to PNG, JPEG, GIF, WebP and AVIF. */
+  imageTypes?: readonly string[];
 }
 
 export interface EditorEvents extends Record<string, unknown[]> {
@@ -55,6 +64,8 @@ export interface EditorEvents extends Record<string, unknown[]> {
   /** Every state update, including selection changes. */
   transaction: [editor: Editor, transaction: Transaction];
   destroy: [editor: Editor];
+  /** An image upload failed or a file was rejected. Logged to the console when nobody listens. */
+  uploadError: [editor: Editor, error: unknown, file: File];
 }
 
 let editorCount = 0;
@@ -235,6 +246,12 @@ export class Editor {
     const result = command(this.view.state, this.view.dispatch, this.view);
     this.focus();
     return result;
+  }
+
+  /** @internal Used by the image plugin. */
+  emitUploadError(error: unknown, file: File): void {
+    if (this.emitter.has('uploadError')) this.emitter.emit('uploadError', this, error, file);
+    else console.error('[wysio] Image upload failed:', error);
   }
 
   focus(): void {

@@ -2,6 +2,7 @@ import { base } from './base';
 import { blockquote, hardBreak, horizontalRule } from './blocks';
 import { heading } from './heading';
 import { history } from './history';
+import { image } from './image';
 import { link } from './link';
 import { lists } from './lists';
 import { bold, code, italic, strike, underline } from './marks';
@@ -16,6 +17,7 @@ export {
   heading,
   history,
   horizontalRule,
+  image,
   italic,
   link,
   lists,
@@ -23,6 +25,15 @@ export {
   strike,
   underline,
 };
+export {
+  DEFAULT_IMAGE_TYPES,
+  insertImage,
+  openImageDialog,
+  uploadImages,
+  type ImageAttrs,
+  type UploadContext,
+  type UploadImageHandler,
+} from './image';
 export { openLinkDialog, removeLink, setLink, type LinkAttrs } from './link';
 
 /**
@@ -36,6 +47,7 @@ export const defaultPlugins = [
   lists,
   horizontalRule,
   hardBreak,
+  image,
   link,
   bold,
   italic,

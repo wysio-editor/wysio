@@ -59,3 +59,18 @@ export function normalizeUserUrl(input: string): string | null {
   }
   return safe;
 }
+
+const DATA_IMAGE = /^data:image\/(png|gif|jpe?g|webp|avif|bmp);base64,[a-z0-9+/=\s]+$/i;
+
+/**
+ * Like {@link sanitizeUrl} for image sources: http(s), scheme-less URLs and base64
+ * raster `data:image/*` URLs. `mailto:`/`tel:` and SVG data URLs are rejected.
+ */
+export function sanitizeImageUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (/^data:/i.test(trimmed)) return DATA_IMAGE.test(trimmed) ? trimmed : null;
+  const url = sanitizeUrl(trimmed);
+  if (!url || /^(mailto|tel):/i.test(url.replace(IGNORED_IN_SCHEME, ''))) return null;
+  return url;
+}

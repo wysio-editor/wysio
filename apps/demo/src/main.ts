@@ -1,4 +1,4 @@
-import { createEditor, defineWysioElement, version } from 'wysio';
+import { createEditor, defineWysioElement, version, type UploadImageHandler } from 'wysio';
 import 'wysio/style.css';
 import './demo.css';
 
@@ -13,11 +13,30 @@ $('#version').textContent = `v${version}`;
 const initial = `<h2>Welcome to Wysio</h2>
 <p>A <strong>ProseMirror</strong>-based editor with <em>clean</em>, <u>sanitised</u> output. Try <code>Ctrl+B</code>, or type <code># </code>, <code>- </code>, <code>1. </code> or <code>&gt; </code> at the start of a line.</p>
 <ul><li><p>Lists</p></li><li><p>Links: <a href="https://www.wysio-editor.com">wysio-editor.com</a></p></li></ul>
-<blockquote><p>Quotes, too.</p></blockquote>`;
+<blockquote><p>Quotes, too.</p></blockquote>
+<p>Images: paste, drop or use the toolbar button (uploads are simulated in this demo).</p>`;
+
+/** Demo upload adapter: no server, so it returns a data URL after a fake delay. */
+const uploadImage: UploadImageHandler = (file, { onProgress, signal }) =>
+  new Promise((resolve, reject) => {
+    let step = 0;
+    const timer = setInterval(() => {
+      onProgress(++step / 5);
+      if (step < 5) return;
+      clearInterval(timer);
+      const reader = new FileReader();
+      reader.onload = () =>
+        resolve({ src: String(reader.result), alt: file.name.replace(/\.\w+$/, '') });
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    }, 150);
+    signal.addEventListener('abort', () => clearInterval(timer));
+  });
 
 const editor = createEditor($('#editor'), {
   content: initial,
   placeholder: 'Start writing…',
+  uploadImage,
   onChange: render,
 });
 
