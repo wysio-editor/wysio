@@ -71,6 +71,12 @@ editor.on('error', (editor, error, { source, file }) => {}); // failed uploads
 
 Image `src` must be http(s) or relative. Base64 `data:` URLs are only accepted with `plugins: [image({ allowDataUrls: true })]`. Alignment is output as a class (`wysio-image-left|center|right`), and TinyMCE-style float/margin styles are read on input.
 
+### Tables
+
+The `table` toolbar item opens a size picker (up to 10 × 10, optional header row) or, inside a table, a menu to add or delete rows and columns, toggle the header row (the table's first row) or delete the table. Tab / Shift-Tab move between cells; Tab in the last cell adds a row. The actions are also available as separate toolbar items: `tableAddRowBefore`, `tableAddRowAfter`, `tableAddColumnBefore`, `tableAddColumnAfter`, `tableDeleteRow`, `tableDeleteColumn`, `tableToggleHeaderRow`, `tableDelete`.
+
+Output is plain `<table><tbody><tr><th|td>`; `colspan`/`rowspan` from pasted content are kept (integers 1–50), all styling attributes are dropped. Merging cells and resizing columns are not part of the free editor.
+
 ### Choosing plugins
 
 ```ts
@@ -82,7 +88,7 @@ createEditor(el, {
 
 ### Toolbar items
 
-`heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `link`, `unlink`, `image`, `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
+`heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `table`, `link`, `unlink`, `image`, `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
 
 ### Plugins
 

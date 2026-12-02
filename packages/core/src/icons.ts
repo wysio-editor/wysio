@@ -25,6 +25,21 @@ export const icons = {
   image: svg(
     '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
   ),
+  table: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+  ),
+  tableRowBefore: svg('<path d="M3 14h18v6H3zM3 17h18M12 3v7M8.5 6.5h7"/>'),
+  tableRowAfter: svg('<path d="M3 4h18v6H3zM3 7h18M12 14v7M8.5 17.5h7"/>'),
+  tableColumnBefore: svg('<path d="M14 3h6v18h-6zM17 3v18M3 12h7M6.5 8.5v7"/>'),
+  tableColumnAfter: svg('<path d="M4 3h6v18H4zM7 3v18M14 12h7M17.5 8.5v7"/>'),
+  tableDeleteRow: svg('<path d="M3 9h18v6H3zM9 9v6M15 9v6M8 4l8 0M8 20h8"/>'),
+  tableDeleteColumn: svg('<path d="M9 3h6v18H9zM9 9h6M9 15h6M4 8v8M20 8v8"/>'),
+  tableHeaderRow: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/><path d="M3 6h18" stroke-width="4"/>',
+  ),
+  tableDelete: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 9 6 6M15 9l-6 6"/>',
+  ),
   undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   redo: svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
 };

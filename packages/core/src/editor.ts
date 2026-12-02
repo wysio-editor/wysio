@@ -26,6 +26,7 @@ export const defaultToolbar = [
   'orderedList',
   'blockquote',
   'horizontalRule',
+  'table',
   '|',
   'link',
   'image',
