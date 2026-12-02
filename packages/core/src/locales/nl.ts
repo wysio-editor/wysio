@@ -3,6 +3,7 @@ import type { MessageKey } from '../messages';
 /** Dutch. Terminology follows the Dutch versions of Word and Google Docs. */
 export const nl = {
   toolbar: 'Opmaak',
+  'toolbar.more': 'Meer',
   editor: 'Teksteditor',
   bold: 'Vet',
   italic: 'Cursief',

@@ -154,6 +154,13 @@ export const alignment = definePlugin({
         label: editor.t('align'),
         icon: icons.alignLeft,
         run: openAlignmentMenu,
+        popover: 'alignment',
+        dropdown: true,
+        // Show the current alignment, like word processors do.
+        render: (state, button) => {
+          const current = ALIGNMENTS.find((a) => isAlignmentActive(state, a)) ?? 'left';
+          button.setIcon(icons[itemName(current) as keyof typeof icons]);
+        },
         isActive: (state) => ALIGNMENTS.slice(1).some((a) => isAlignmentActive(state, a)),
         isEnabled: (state) => setAlignment('left')(state),
       },

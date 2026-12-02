@@ -19,7 +19,7 @@ import type { ContentFormatHandler, PluginContext, ToolbarItem, WysioPlugin } fr
 import { defaultPlugins } from './plugins';
 import type { UploadHandler } from './plugins/image';
 import { buildSchema } from './schema';
-import { Toolbar } from './toolbar/toolbar';
+import { Toolbar, type ToolbarMode } from './toolbar/toolbar';
 
 export const defaultToolbar = [
   'heading',
@@ -75,6 +75,16 @@ export interface EditorOptions {
   editable?: boolean;
   /** Accessible name of the editing area. */
   ariaLabel?: string;
+  /**
+   * `overflow` (default): items that don't fit move into a "More" menu.
+   * `wrap`: the toolbar wraps onto more rows.
+   */
+  toolbarMode?: ToolbarMode;
+  /**
+   * Keep the toolbar visible while scrolling long content. A number sets the distance
+   * from the top of the viewport in pixels (e.g. below a fixed site header).
+   */
+  sticky?: boolean | number;
   /**
    * UI language: a code such as `nl` or `nl-BE` (built in: `en`, `nl`; add more with
    * `registerLocale`), or a messages object. Missing strings fall back to English.
@@ -204,7 +214,13 @@ export class Editor {
       }
       this.toolbar = new Toolbar(this, options.toolbar ?? defaultToolbar, registry, {
         warnUnknown: !!options.toolbar,
+        mode: options.toolbarMode ?? 'overflow',
       });
+      if (options.sticky) {
+        this.dom.classList.add('wysio-sticky');
+        const top = typeof options.sticky === 'number' ? options.sticky : 0;
+        this.dom.style.setProperty('--wysio-sticky-top', `${top}px`);
+      }
       this.dom.insertBefore(this.toolbar.dom, mount);
       this.toolbar.update(this.view.state);
     }
@@ -407,7 +423,9 @@ export class Editor {
       this.textarea.hidden = false;
       this.dom.remove();
     } else {
-      this.dom.classList.remove('wysio');
+      this.dom.classList.remove('wysio', 'wysio-sticky');
+      this.dom.style.removeProperty('--wysio-sticky-top');
+      delete this.dom.dataset.mode;
       this.dom.innerHTML = html;
     }
   }

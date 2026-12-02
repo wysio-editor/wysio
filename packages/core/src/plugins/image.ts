@@ -512,6 +512,7 @@ export function image(config: ImageOptions = {}): WysioPlugin {
           label: editor.t('image'),
           icon: icons.image,
           run: openImageDialog,
+          popover: 'image',
           isActive: (state) => !!selectedImage(state, type),
           isEnabled: (state) =>
             !!selectedImage(state, type) || state.selection.$from.parent.inlineContent,

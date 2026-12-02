@@ -62,6 +62,7 @@ wysio-editor {
 
 /* Toolbar */
 .wysio-toolbar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -712,4 +713,67 @@ wysio-editor {
 .wysio-source[hidden],
 .wysio-body[hidden] {
   display: none;
+}
+
+/* Toolbar: overflow ("More") and sticky */
+.wysio-toolbar[data-mode='overflow'] {
+  flex-wrap: nowrap;
+}
+
+.wysio-toolbar > * {
+  flex-shrink: 0;
+}
+
+.wysio-toolbar-panel {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  right: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  max-width: min(22rem, calc(100% - 8px));
+  margin-top: 4px;
+  padding: 4px;
+  background: var(--wysio-toolbar-bg);
+  border: 1px solid var(--wysio-border);
+  border-radius: var(--wysio-radius);
+  box-shadow: var(--wysio-shadow);
+}
+
+.wysio-toolbar-panel[hidden],
+.wysio-more[hidden] {
+  display: none;
+}
+
+.wysio-toolbar-panel > .wysio-separator:first-child {
+  display: none;
+}
+
+.wysio-more {
+  margin-left: auto;
+}
+
+.wysio-more[aria-expanded='true'] {
+  background: var(--wysio-tool-active-bg);
+}
+
+.wysio-sticky > .wysio-toolbar {
+  position: sticky;
+  top: var(--wysio-sticky-top, 0px);
+  z-index: 2;
+}
+
+.wysio-icon {
+  display: inline-flex;
+}
+
+.wysio-caret {
+  margin-left: 1px;
+  opacity: 0.7;
+}
+
+.wysio-tool[aria-expanded='true'] {
+  background: var(--wysio-tool-hover);
 }

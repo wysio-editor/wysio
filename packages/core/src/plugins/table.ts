@@ -371,6 +371,7 @@ export const table = definePlugin({
         label: editor.t('table'),
         icon: icons.table,
         run: openTableMenu,
+        popover: 'table',
         isActive: (state) => isInTable(state),
         isEnabled: (state) => isInTable(state) || insertTable(1, 1)(state),
       },

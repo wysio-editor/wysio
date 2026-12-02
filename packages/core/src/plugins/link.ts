@@ -214,6 +214,7 @@ export const link = definePlugin({
         icon: icons.link,
         shortcut: 'Mod-k',
         run: openLinkDialog,
+        popover: 'link',
         isActive: (state) => isMarkActive(state, type),
         isEnabled: () => true,
       },

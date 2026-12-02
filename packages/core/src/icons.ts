@@ -48,7 +48,7 @@ export const icons = {
     '<path d="m6 16 6-12 6 12M8.5 11h7"/><path d="M4 20h16" stroke-width="3" stroke="var(--wysio-icon-accent, currentColor)"/>',
   ),
   highlight: svg(
-    '<path d="m9 11-5 5v3h3l5-5M9 11l4-4 4 4-4 4zM13 7l2-2a1.4 1.4 0 0 1 2 0l2 2a1.4 1.4 0 0 1 0 2l-2 2"/><path d="M14 20h6" stroke-width="3"/>',
+    '<path d="m9 11-5 5v3h3l5-5M9 11l4-4 4 4-4 4zM13 7l2-2a1.4 1.4 0 0 1 2 0l2 2a1.4 1.4 0 0 1 0 2l-2 2"/><path d="M14 20h6" stroke-width="3" stroke="var(--wysio-icon-accent, currentColor)"/>',
   ),
   clearFormatting: svg('<path d="M6 5h11M11.5 5 8 19M4 4l16 16"/><path d="M12 19h3"/>'),
   source: svg(

@@ -13,6 +13,7 @@ export {
   type ContentFormatHandler,
   type PluginContext,
   type ToolbarButton,
+  type ToolbarButtonHandle,
   type ToolbarItem,
   type ToolbarSelect,
   type WysioPlugin,
@@ -23,6 +24,7 @@ export { availableLocales, registerLocale } from './i18n';
 export { nl } from './locales/nl';
 export { sanitizeImageUrl, sanitizeUrl } from './url';
 export { formatHTML } from './format-html';
+export { fitCount, type ToolbarMode } from './toolbar/toolbar';
 export { isMarkActive, findAncestor, getMarkRange, toggleList, toggleWrap } from './commands';
 export * from './plugins';
 export { defineWysioElement, type WysioEditorElement } from './web-component';

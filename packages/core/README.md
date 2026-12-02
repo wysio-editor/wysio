@@ -138,6 +138,30 @@ createEditor(el, {
 
 `heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `table`, `link`, `unlink`, `image`, `source` (not in the default toolbar), `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
 
+On narrow screens, items that don't fit move into a **More** menu (`toolbarMode: 'wrap'` wraps them onto more rows instead). `sticky: true` keeps the toolbar visible while scrolling long content; a number offsets it, e.g. `sticky: 64` below a 64px fixed header.
+
+Custom items come from plugins:
+
+```ts
+const wordCount = definePlugin({
+  name: 'wordCount',
+  toolbarItems: () => ({
+    wordCount: {
+      labelKey: 'wordCount', // translated via `messages` / the locale
+      icon: '<svg …>…</svg>',
+      run: (editor) => alert(editor.getText().split(/\s+/).filter(Boolean).length),
+    },
+  }),
+});
+createEditor(el, {
+  plugins: [wordCount],
+  toolbar: [...defaultToolbar, '|', 'wordCount'],
+  messages: { wordCount: 'Word count' },
+});
+```
+
+Items can also take `command`, `isActive`, `isEnabled`, `shortcut`, `popover` (for `aria-expanded`), `dropdown` (caret) and `render` (update the button, e.g. its icon, on every change).
+
 ### Plugins
 
 Plugins can add nodes and marks, change nodes from other plugins (`schema.extendNodes`), and add toolbar items, key bindings, input rules and ProseMirror plugins.

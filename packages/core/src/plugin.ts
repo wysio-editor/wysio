@@ -9,8 +9,10 @@ export interface PluginContext {
 }
 
 interface ToolbarItemBase {
-  /** Accessible label (already translated). */
-  label: string;
+  /** Accessible label and tooltip (already translated). Give this or `labelKey`. */
+  label?: string;
+  /** Message key for the label, translated by the toolbar (e.g. for custom items). */
+  labelKey?: string;
   /** Whether the item can be used in the current state. Defaults to the command's dry run. */
   isEnabled?: (state: EditorState, editor: Editor) => boolean;
   /**
@@ -32,6 +34,22 @@ export interface ToolbarButton extends ToolbarItemBase {
   run?: (editor: Editor) => void;
   /** When given, the button is a toggle and reflects this state through `aria-pressed`. */
   isActive?: (state: EditorState) => boolean;
+  /**
+   * Key of the popover this button opens (see `getPopover`). The button then gets
+   * `aria-haspopup="dialog"` and an `aria-expanded` that follows the popover.
+   */
+  popover?: string;
+  /** Show a dropdown caret (for buttons that open a chooser). */
+  dropdown?: boolean;
+  /** Updates the button on every state change, e.g. to show the current colour. */
+  render?: (state: EditorState, button: ToolbarButtonHandle) => void;
+}
+
+/** What `render` can change on a toolbar button. */
+export interface ToolbarButtonHandle {
+  readonly el: HTMLButtonElement;
+  /** Replaces the icon (trusted HTML); a no-op when unchanged. */
+  setIcon: (html: string) => void;
 }
 
 export interface ToolbarSelect extends ToolbarItemBase {
