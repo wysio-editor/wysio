@@ -137,6 +137,18 @@ describe('autoInit', () => {
     expect(getEditor(form.querySelector('.not-me')!)).toBeNull();
   });
 
+  it('reads palettes from JSON options', () => {
+    document.body.innerHTML = `<div data-wysio data-wysio-options='${JSON.stringify({
+      content: '<p><span class="wysio-color-brand">a</span><mark>b</mark></p>',
+      textColors: [{ name: 'brand', value: '#0a7' }],
+      highlightColors: [{ name: 'soft', value: '#fafafa' }],
+    })}'></div>`;
+    const [editor] = autoInit();
+    expect(editor!.getHTML()).toBe(
+      '<p><span class="wysio-color-brand">a</span><mark class="wysio-highlight-soft">b</mark></p>',
+    );
+  });
+
   it('is safe to call again, and picks up new elements', () => {
     document.body.innerHTML = '<div data-wysio></div>';
     expect(autoInit()).toHaveLength(1);
