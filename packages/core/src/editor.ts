@@ -9,6 +9,7 @@ import { Emitter } from './emitter';
 import { defaultMessages, type Messages } from './messages';
 import type { PluginContext, ToolbarItem, WysioPlugin } from './plugin';
 import { defaultPlugins } from './plugins';
+import type { UploadHandler } from './plugins/image';
 import { buildSchema } from './schema';
 import { Toolbar } from './toolbar/toolbar';
 
@@ -27,6 +28,7 @@ export const defaultToolbar = [
   'horizontalRule',
   '|',
   'link',
+  'image',
   '|',
   'undo',
   'redo',
@@ -37,8 +39,13 @@ export interface EditorOptions {
   content?: Content;
   /** Toolbar item names, with `'|'` as separator. `false` hides the toolbar. */
   toolbar?: readonly string[] | false;
-  /** Extra plugins, added after the built-in ones. */
+  /**
+   * Extra plugins, added after the built-in ones. A plugin with the same name as a
+   * built-in replaces it (e.g. `image({ allowDataUrls: true })`).
+   */
   plugins?: readonly WysioPlugin[];
+  /** Names of built-in plugins to leave out, e.g. `['image', 'horizontalRule']`. */
+  removePlugins?: readonly string[];
   placeholder?: string;
   editable?: boolean;
   /** Accessible name of the editing area. */
@@ -46,6 +53,17 @@ export interface EditorOptions {
   /** Overrides for UI strings (i18n). */
   messages?: Messages;
   onChange?: (editor: Editor) => void;
+  /**
+   * Upload adapter for image files (dialog file picker, paste, drop). Resolves with the
+   * public URL. Without it, images can only be added by URL.
+   */
+  upload?: UploadHandler;
+}
+
+export interface EditorErrorInfo {
+  /** What failed. */
+  source: 'upload';
+  file?: File;
 }
 
 export interface EditorEvents extends Record<string, unknown[]> {
@@ -55,6 +73,8 @@ export interface EditorEvents extends Record<string, unknown[]> {
   /** Every state update, including selection changes. */
   transaction: [editor: Editor, transaction: Transaction];
   destroy: [editor: Editor];
+  /** Something failed in the background (e.g. an upload). Logged to the console when nobody listens. */
+  error: [editor: Editor, error: unknown, info: EditorErrorInfo];
 }
 
 let editorCount = 0;
@@ -78,7 +98,7 @@ export class Editor {
     if (!element) throw new Error(`[wysio] Element not found: ${String(target)}`);
     this.options = options;
     this.editable = options.editable ?? true;
-    this.plugins = [...defaultPlugins, ...(options.plugins ?? [])];
+    this.plugins = resolvePlugins(options);
     this.schema = buildSchema(this.plugins);
 
     let initial: Content = options.content;
@@ -134,7 +154,9 @@ export class Editor {
         for (const [name, item] of Object.entries(plugin.toolbarItems?.(ctx) ?? {}))
           registry.set(name, item);
       }
-      this.toolbar = new Toolbar(this, options.toolbar ?? defaultToolbar, registry);
+      this.toolbar = new Toolbar(this, options.toolbar ?? defaultToolbar, registry, {
+        warnUnknown: !!options.toolbar,
+      });
       this.dom.insertBefore(this.toolbar.dom, mount);
       this.toolbar.update(this.view.state);
     }
@@ -237,6 +259,17 @@ export class Editor {
     return result;
   }
 
+  /** Reports a background error through the `error` event (or the console). */
+  reportError(error: unknown, info: EditorErrorInfo): void {
+    if (this.emitter.has('error')) this.emitter.emit('error', this, error, info);
+    else console.error(`[wysio] ${info.source} failed:`, error);
+  }
+
+  /** Whether a plugin with this name is active. */
+  hasPlugin(name: string): boolean {
+    return this.plugins.some((p) => p.name === name);
+  }
+
   focus(): void {
     if (!this.destroyed) this.view.focus();
   }
@@ -270,6 +303,20 @@ export class Editor {
       this.dom.innerHTML = html;
     }
   }
+}
+
+/** Built-ins minus `removePlugins`, with same-name plugins from `plugins` replacing built-ins. */
+function resolvePlugins(options: EditorOptions): WysioPlugin[] {
+  const removed = new Set(options.removePlugins ?? []);
+  if (removed.has('base')) throw new Error('[wysio] The "base" plugin cannot be removed.');
+  const extra = [...(options.plugins ?? [])];
+  const plugins = defaultPlugins
+    .filter((p) => !removed.has(p.name))
+    .map((builtIn) => {
+      const index = extra.findIndex((p) => p.name === builtIn.name);
+      return index === -1 ? builtIn : extra.splice(index, 1)[0]!;
+    });
+  return [...plugins, ...extra];
 }
 
 export function createEditor(target: HTMLElement | string, options?: EditorOptions): Editor {

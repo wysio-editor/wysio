@@ -2,6 +2,7 @@ export {
   createEditor,
   defaultToolbar,
   Editor,
+  type EditorErrorInfo,
   type EditorEvents,
   type EditorOptions,
 } from './editor';
@@ -15,7 +16,7 @@ export {
 } from './plugin';
 export type { Content, JSONContent } from './content';
 export { defaultMessages, type MessageKey, type Messages } from './messages';
-export { sanitizeUrl } from './url';
+export { sanitizeImageUrl, sanitizeUrl } from './url';
 export { isMarkActive, findAncestor, getMarkRange, toggleList, toggleWrap } from './commands';
 export * from './plugins';
 export { defineWysioElement, type WysioEditorElement } from './web-component';

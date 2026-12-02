@@ -4,6 +4,7 @@ import { getMarkRange, isMarkActive } from '../commands';
 import type { Editor } from '../editor';
 import { icons } from '../icons';
 import { definePlugin } from '../plugin';
+import { createForm, getPopover, Popover, query } from '../ui/popover';
 import { normalizeUserUrl, sanitizeUrl } from '../url';
 
 export interface LinkAttrs {
@@ -50,91 +51,57 @@ export function removeLink(type: MarkType): Command {
   };
 }
 
-const dialogs = new WeakMap<Editor, LinkDialog>();
-
 /** Opens the link popover for this editor. */
 export function openLinkDialog(editor: Editor): void {
-  if (!editor.isEditable || !editor.schema.marks.link) return;
-  let dialog = dialogs.get(editor);
-  if (!dialog) {
-    dialog = new LinkDialog(editor, editor.schema.marks.link);
-    dialogs.set(editor, dialog);
-    editor.on('destroy', () => {
-      dialogs.get(editor)?.destroy();
-      dialogs.delete(editor);
-    });
-  }
-  dialog.open();
+  const type = editor.schema.marks.link;
+  if (!editor.isEditable || !type) return;
+  getPopover(editor, 'link', () => new LinkDialog(editor, type)).open();
 }
 
-let dialogCount = 0;
-
-class LinkDialog {
-  readonly dom: HTMLElement;
-  private form: HTMLFormElement;
+class LinkDialog extends Popover {
   private input: HTMLInputElement;
   private newTab: HTMLInputElement;
   private error: HTMLElement;
   private removeButton: HTMLButtonElement;
   private range: { from: number; to: number } | null = null;
-  private returnFocus: HTMLElement | null = null;
 
   constructor(
-    private editor: Editor,
+    editor: Editor,
     private type: MarkType,
   ) {
-    const doc = editor.dom.ownerDocument;
-    const id = `wysio-link-${++dialogCount}`;
-    this.dom = doc.createElement('div');
-    this.dom.className = 'wysio-popover';
-    this.dom.setAttribute('role', 'dialog');
-    this.dom.setAttribute('aria-label', editor.t('link.dialog'));
-    this.dom.hidden = true;
-
-    this.form = doc.createElement('form');
-    this.form.noValidate = true;
-    this.form.innerHTML = `
-      <label class="wysio-field" for="${id}-url"></label>
-      <input class="wysio-input" id="${id}-url" name="href" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="${id}-error">
-      <p class="wysio-error" id="${id}-error" role="alert" hidden></p>
+    super(editor, editor.t('link.dialog'));
+    const form = createForm(
+      editor.dom.ownerDocument,
+      this.uid,
+      `<label class="wysio-field" for="{id}-url"></label>
+      <input class="wysio-input" id="{id}-url" name="href" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="{id}-error">
+      <p class="wysio-error" id="{id}-error" role="alert" hidden></p>
       <label class="wysio-check"><input type="checkbox" name="newTab"> <span></span></label>
       <div class="wysio-actions">
         <button type="submit" class="wysio-button wysio-button-primary" data-action="apply"></button>
         <button type="button" class="wysio-button" data-action="remove"></button>
         <button type="button" class="wysio-button" data-action="cancel"></button>
-      </div>`;
-    const q = <T extends Element>(sel: string) => this.form.querySelector<T>(sel) as T;
-    q<HTMLLabelElement>('.wysio-field').textContent = editor.t('link.url');
-    q<HTMLElement>('.wysio-check span').textContent = editor.t('link.newTab');
-    q<HTMLButtonElement>('[data-action=apply]').textContent = editor.t('link.apply');
-    q<HTMLButtonElement>('[data-action=cancel]').textContent = editor.t('link.cancel');
-    this.removeButton = q<HTMLButtonElement>('[data-action=remove]');
+      </div>`,
+    );
+    query(form, '.wysio-field').textContent = editor.t('link.url');
+    query(form, '.wysio-check span').textContent = editor.t('link.newTab');
+    query(form, '[data-action=apply]').textContent = editor.t('dialog.apply');
+    const cancel = query<HTMLButtonElement>(form, '[data-action=cancel]');
+    cancel.textContent = editor.t('dialog.cancel');
+    this.removeButton = query(form, '[data-action=remove]');
     this.removeButton.textContent = editor.t('link.remove');
-    this.input = q('input[name=href]');
-    this.newTab = q('input[name=newTab]');
-    this.error = q('.wysio-error');
+    this.input = query(form, 'input[name=href]');
+    this.newTab = query(form, 'input[name=newTab]');
+    this.error = query(form, '.wysio-error');
 
-    this.form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
       this.apply();
     });
     this.removeButton.addEventListener('click', () => this.remove());
-    q<HTMLButtonElement>('[data-action=cancel]').addEventListener('click', () => this.close());
-    this.dom.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        this.close();
-      }
-    });
+    cancel.addEventListener('click', () => this.close());
     this.input.addEventListener('input', () => this.setError(false));
-
-    this.dom.appendChild(this.form);
-    editor.dom.appendChild(this.dom);
-  }
-
-  get isOpen(): boolean {
-    return !this.dom.hidden;
+    this.dom.appendChild(form);
   }
 
   open(): void {
@@ -150,34 +117,8 @@ class LinkDialog {
     this.newTab.checked = mark?.attrs.target === '_blank';
     this.removeButton.hidden = !mark && !isMarkActive(state, this.type);
     this.setError(false);
-    this.returnFocus = this.editor.dom.ownerDocument.activeElement as HTMLElement | null;
-    this.dom.hidden = false;
-    this.position();
-    this.editor.dom.ownerDocument.addEventListener('mousedown', this.onOutside, true);
-    this.input.focus();
+    this.show(this.range.from, this.input);
     this.input.select();
-  }
-
-  close(restoreFocus = true): void {
-    if (!this.isOpen) return;
-    this.dom.hidden = true;
-    this.editor.dom.ownerDocument.removeEventListener('mousedown', this.onOutside, true);
-    if (restoreFocus) {
-      if (
-        this.returnFocus &&
-        this.returnFocus !== this.editor.view.dom &&
-        this.editor.dom.contains(this.returnFocus)
-      ) {
-        this.returnFocus.focus();
-      } else {
-        this.editor.focus();
-      }
-    }
-  }
-
-  destroy(): void {
-    this.close(false);
-    this.dom.remove();
   }
 
   private apply(): void {
@@ -222,23 +163,6 @@ class LinkDialog {
     this.error.textContent = show ? this.editor.t('link.invalid') : '';
     this.input.setAttribute('aria-invalid', String(show));
   }
-
-  private position(): void {
-    const { view } = this.editor;
-    try {
-      const coords = view.coordsAtPos(this.range?.from ?? view.state.selection.from);
-      const box = this.editor.dom.getBoundingClientRect();
-      const left = Math.max(0, Math.min(coords.left - box.left, box.width - this.dom.offsetWidth));
-      this.dom.style.left = `${left}px`;
-      this.dom.style.top = `${coords.bottom - box.top + 6}px`;
-    } catch {
-      // Layout is unavailable (e.g. jsdom); keep the CSS default position.
-    }
-  }
-
-  private onOutside = (e: MouseEvent) => {
-    if (!this.dom.contains(e.target as Node)) this.close(false);
-  };
 }
 
 export const link = definePlugin({

@@ -19,6 +19,10 @@ export class Emitter<Events extends Record<string, unknown[]>> {
     for (const listener of [...(this.listeners.get(event) ?? [])]) listener(...args);
   }
 
+  has(event: keyof Events): boolean {
+    return (this.listeners.get(event)?.size ?? 0) > 0;
+  }
+
   clear(): void {
     this.listeners.clear();
   }

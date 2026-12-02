@@ -54,9 +54,35 @@ defineWysioElement(); // registers <wysio-editor>
 
 It is form-associated, has a `value` property and fires `change`. The CDN build (`wysio.iife.js`) registers it automatically and exposes `window.Wysio`.
 
+### Images
+
+```ts
+createEditor(el, {
+  // Optional upload adapter: used by the image dialog, paste and drop.
+  upload: async (file, { signal, onProgress }) => {
+    const body = new FormData();
+    body.append('file', file);
+    const res = await fetch('/uploads', { method: 'POST', body, signal });
+    return { url: (await res.json()).url }; // or just the URL string
+  },
+});
+editor.on('error', (editor, error, { source, file }) => {}); // failed uploads
+```
+
+Image `src` must be http(s) or relative. Base64 `data:` URLs are only accepted with `plugins: [image({ allowDataUrls: true })]`. Alignment is output as a class (`wysio-image-left|center|right`), and TinyMCE-style float/margin styles are read on input.
+
+### Choosing plugins
+
+```ts
+createEditor(el, {
+  removePlugins: ['image', 'horizontalRule'], // leave out built-ins
+  plugins: [image({ types: ['image/png'] })], // same name as a built-in = replace it
+});
+```
+
 ### Toolbar items
 
-`heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `link`, `unlink`, `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
+`heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `link`, `unlink`, `image`, `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
 
 ### Plugins
 

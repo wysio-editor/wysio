@@ -82,7 +82,7 @@ describe('HTML sanitising', () => {
 
   it('drops dangerous elements entirely', () => {
     const out = roundTrip(
-      '<p>ok</p><script>alert(1)</script><style>p{}</style><iframe src="https://evil.test"></iframe><object data="x"></object><img src=x onerror=alert(1)><svg onload=alert(1)></svg>',
+      '<p>ok</p><script>alert(1)</script><style>p{}</style><iframe src="https://evil.test"></iframe><object data="x"></object><img src="javascript:alert(1)" onerror=alert(1)><svg onload=alert(1)></svg>',
     );
     expect(out).toBe('<p>ok</p>');
   });
