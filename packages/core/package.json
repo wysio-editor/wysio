@@ -1,6 +1,6 @@
 {
   "name": "wysio",
-  "version": "0.1.0-alpha.0",
+  "version": "0.2.0-alpha.0",
   "description": "Wysio Editor: a ProseMirror-based WYSIWYG editor for JavaScript, Vue, React and Laravel.",
   "license": "MIT",
   "author": "EveraertCooreman",
@@ -39,7 +39,9 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/*.iife.js.map",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "*.css",
