@@ -1,4 +1,5 @@
 import {
+  autoInit,
   createEditor,
   defaultToolbar,
   image,
@@ -89,4 +90,12 @@ $<HTMLFormElement>('#form').addEventListener('submit', (event) => {
   event.preventDefault();
   const data = new FormData(event.target as HTMLFormElement);
   $('#form-output').textContent = `body = ${String(data.get('body'))}`;
+});
+
+// Server-rendered pages: every [data-wysio] element becomes an editor.
+autoInit();
+$<HTMLFormElement>('#plain-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const data = new FormData(event.target as HTMLFormElement);
+  $('#plain-output').textContent = JSON.stringify(Object.fromEntries(data.entries()), null, 2);
 });

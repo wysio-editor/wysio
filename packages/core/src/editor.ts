@@ -18,6 +18,7 @@ import { defaultMessages, type Messages } from './messages';
 import type { ContentFormatHandler, PluginContext, ToolbarItem, WysioPlugin } from './plugin';
 import { defaultPlugins } from './plugins';
 import type { UploadHandler } from './plugins/image';
+import { resolvePluginNames } from './registry';
 import { buildSchema } from './schema';
 import { Toolbar, type ToolbarMode } from './toolbar/toolbar';
 
@@ -59,16 +60,24 @@ export interface EditorOptions {
   content?: Content;
   /**
    * How string content (the `content` option, a textarea's value) is read, and what is
-   * written back to a textarea. `markdown` needs the markdown plugin. Default `html`.
+   * written to a textarea or the `name` input. `markdown` needs the markdown plugin.
+   * Default `html`.
    */
   format?: ContentFormat;
+  /**
+   * Form field name. The editor keeps a hidden input with this name in sync (in
+   * `format`), so it works in plain HTML forms. For a textarea target, this sets the
+   * textarea's name instead. Resetting the form restores the initial content.
+   */
+  name?: string;
   /** Toolbar item names, with `'|'` as separator. `false` hides the toolbar. */
   toolbar?: readonly string[] | false;
   /**
    * Extra plugins, added after the built-in ones. A plugin with the same name as a
-   * built-in replaces it (e.g. `image({ allowDataUrls: true })`).
+   * built-in replaces it (e.g. `image({ allowDataUrls: true })`). Strings are looked up
+   * among registered plugins (see `registerPlugin`), e.g. `'markdown'`.
    */
-  plugins?: readonly WysioPlugin[];
+  plugins?: readonly (WysioPlugin | string)[];
   /** Names of built-in plugins to leave out, e.g. `['image', 'horizontalRule']`. */
   removePlugins?: readonly string[];
   placeholder?: string;
@@ -133,6 +142,9 @@ export class Editor {
   private readonly emitter = new Emitter<EditorEvents>();
   private readonly toolbar: Toolbar | null = null;
   private readonly textarea: HTMLTextAreaElement | null = null;
+  private readonly input: HTMLInputElement | null = null;
+  private readonly form: HTMLFormElement | null = null;
+  private initialContent: JSONContent | null = null;
   private readonly plugins: readonly WysioPlugin[];
   private readonly messages: Messages;
   /** Resolved UI language code (e.g. `nl`), or `null` for a custom messages object. */
@@ -155,6 +167,7 @@ export class Editor {
     this.schema = buildSchema(this.plugins);
 
     let initial: Content = options.content;
+    let initialFormat = options.format;
     if (element instanceof HTMLTextAreaElement) {
       this.textarea = element;
       initial ??= element.value;
@@ -163,7 +176,11 @@ export class Editor {
       element.hidden = true;
     } else {
       this.dom = element;
-      initial ??= element.innerHTML.trim();
+      if (initial === undefined) {
+        // An element's existing content is HTML, whatever the storage format.
+        initial = element.innerHTML.trim();
+        initialFormat = 'html';
+      }
       element.innerHTML = '';
     }
     this.dom.classList.add('wysio');
@@ -182,7 +199,7 @@ export class Editor {
     const id = `wysio-${++editorCount}`;
     this.view = new EditorView(mount, {
       state: EditorState.create({
-        doc: this.parseContent(initial, options.format),
+        doc: this.parseContent(initial, initialFormat),
         plugins: this.createProseMirrorPlugins(ctx),
       }),
       editable: () => this.editable,
@@ -224,6 +241,19 @@ export class Editor {
       this.dom.insertBefore(this.toolbar.dom, mount);
       this.toolbar.update(this.view.state);
     }
+
+    // Plain HTML form support: a named textarea, or a hidden input next to the editor.
+    if (options.name && this.textarea) {
+      this.textarea.name = options.name;
+    } else if (options.name) {
+      this.input = doc.createElement('input');
+      this.input.type = 'hidden';
+      this.input.name = options.name;
+      this.dom.appendChild(this.input);
+    }
+    this.form = (this.textarea ?? this.input)?.form ?? null;
+    this.form?.addEventListener('reset', this.onFormReset);
+    this.initialContent = this.isEmpty ? null : this.getJSON();
     this.syncTextarea();
   }
 
@@ -258,9 +288,20 @@ export class Editor {
     this.options.onChange?.(this);
   }
 
+  /** Writes the content to the textarea target and/or the `name` input. */
   private syncTextarea(): void {
-    if (this.textarea) this.textarea.value = this.serialize(this.options.format ?? 'html');
+    if (!this.textarea && !this.input) return;
+    const value = this.serialize(this.options.format ?? 'html');
+    if (this.textarea) this.textarea.value = value;
+    if (this.input) this.input.value = value;
   }
+
+  private onFormReset = () => {
+    // The reset event fires before the browser resets the fields; restore afterwards.
+    queueMicrotask(() => {
+      if (!this.destroyed) this.setContent(this.initialContent, { emitChange: true });
+    });
+  };
 
   get state(): EditorState {
     return this.view.state;
@@ -322,7 +363,7 @@ export class Editor {
     if (!handler) {
       const hint =
         format === 'markdown'
-          ? " Add it with: import { markdown } from 'wysio/markdown'; plugins: [markdown()]"
+          ? " Add it with: import { markdown } from 'wysio/markdown'; plugins: [markdown()]. On a CDN, use wysio.full.iife.js."
           : '';
       throw new Error(`[wysio] No plugin provides the "${format}" format.${hint}`);
     }
@@ -413,13 +454,16 @@ export class Editor {
   destroy(): void {
     if (this.destroyed) return;
     const html = this.getHTML();
+    const value = this.serialize(this.options.format ?? 'html');
     this.emitter.emit('destroy', this);
     this.destroyed = true;
     this.emitter.clear();
     this.view.destroy();
     this.toolbar?.destroy();
+    this.form?.removeEventListener('reset', this.onFormReset);
+    this.input?.remove();
     if (this.textarea) {
-      this.textarea.value = html;
+      this.textarea.value = value;
       this.textarea.hidden = false;
       this.dom.remove();
     } else {
@@ -451,7 +495,7 @@ function resolveMessages(locale: EditorOptions['locale']): {
 function resolvePlugins(options: EditorOptions): WysioPlugin[] {
   const removed = new Set(options.removePlugins ?? []);
   if (removed.has('base')) throw new Error('[wysio] The "base" plugin cannot be removed.');
-  const extra = [...(options.plugins ?? [])];
+  const extra = resolvePluginNames(options.plugins ?? []);
   const plugins = defaultPlugins
     .filter((p) => !removed.has(p.name))
     .map((builtIn) => {

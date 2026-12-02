@@ -21,6 +21,8 @@ export {
 export type { Content, JSONContent } from './content';
 export { defaultMessages, type MessageKey, type Messages } from './messages';
 export { availableLocales, registerLocale } from './i18n';
+export { registerPlugin } from './registry';
+export { autoInit, getEditor } from './auto-init';
 export { nl } from './locales/nl';
 export { sanitizeImageUrl, sanitizeUrl } from './url';
 export { formatHTML } from './format-html';

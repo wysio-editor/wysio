@@ -42,7 +42,8 @@
     "dist"
   ],
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./dist/markdown.js"
   ],
   "scripts": {
     "build": "vite build && vite build --mode iife && vite build --mode iife-full && tsc -p tsconfig.build.json",
