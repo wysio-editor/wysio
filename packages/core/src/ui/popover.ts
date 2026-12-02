@@ -12,7 +12,6 @@ export class Popover {
   key = '';
   /** Unique prefix for element ids inside this popover. */
   protected readonly uid = `wysio-pop-${++popoverCount}`;
-  private returnFocus: HTMLElement | null = null;
 
   constructor(
     protected readonly editor: Editor,
@@ -24,6 +23,11 @@ export class Popover {
     if (editor.locale) this.dom.lang = editor.locale;
     this.dom.setAttribute('aria-label', label);
     this.dom.hidden = true;
+    // Non-modal: tabbing (or clicking) out of the popover closes it.
+    this.dom.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !this.dom.contains(next)) this.close(false);
+    });
     this.dom.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -40,7 +44,6 @@ export class Popover {
 
   /** Shows the popover below document position `pos` and focuses `focus`. */
   protected show(pos: number, focus: HTMLElement): void {
-    this.returnFocus = this.editor.dom.ownerDocument.activeElement as HTMLElement | null;
     this.dom.hidden = false;
     this.notify(true);
     this.position(pos);
@@ -53,10 +56,8 @@ export class Popover {
     this.dom.hidden = true;
     this.editor.dom.ownerDocument.removeEventListener('mousedown', this.onOutside, true);
     this.notify(false);
-    if (!restoreFocus) return;
-    const back = this.returnFocus;
-    if (back && back !== this.editor.view.dom && this.editor.dom.contains(back)) back.focus();
-    else this.editor.focus();
+    // Back to the text, also when the popover was opened from the toolbar.
+    if (restoreFocus) this.editor.focus();
   }
 
   /** Announces open/close on the editor root (`wysio:popover`), e.g. for aria-expanded. */

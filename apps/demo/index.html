@@ -26,15 +26,33 @@
         <div class="panes">
           <div>
             <h3>getHTML()</h3>
-            <pre id="html-output" data-testid="html-output"></pre>
+            <pre
+              role="region"
+              tabindex="0"
+              aria-label="HTML output"
+              id="html-output"
+              data-testid="html-output"
+            ></pre>
           </div>
           <div>
             <h3>getMarkdown()</h3>
-            <pre id="markdown-output" data-testid="markdown-output"></pre>
+            <pre
+              role="region"
+              tabindex="0"
+              aria-label="Markdown output"
+              id="markdown-output"
+              data-testid="markdown-output"
+            ></pre>
           </div>
           <div>
             <h3>getJSON()</h3>
-            <pre id="json-output" data-testid="json-output"></pre>
+            <pre
+              role="region"
+              tabindex="0"
+              aria-label="JSON output"
+              id="json-output"
+              data-testid="json-output"
+            ></pre>
           </div>
         </div>
       </section>
@@ -53,13 +71,19 @@
             <button type="reset">Reset</button>
           </div>
         </form>
-        <pre id="form-output" data-testid="form-output"></pre>
+        <pre
+          role="region"
+          tabindex="0"
+          aria-label="Form output"
+          id="form-output"
+          data-testid="form-output"
+        ></pre>
       </section>
 
       <section>
         <h2>Plain HTML form: data-wysio + autoInit()</h2>
         <form id="plain-form">
-          <input name="title" value="My page" />
+          <label class="field">Title <input name="title" value="My page" /></label>
           <div
             data-wysio
             data-wysio-options='{"name":"body","format":"markdown","plugins":["markdown"],"toolbar":["bold","italic","|","bulletList","link"]}'
@@ -71,7 +95,13 @@
             <button type="reset">Reset</button>
           </div>
         </form>
-        <pre id="plain-output" data-testid="plain-output"></pre>
+        <pre
+          role="region"
+          tabindex="0"
+          aria-label="Plain form output"
+          id="plain-output"
+          data-testid="plain-output"
+        ></pre>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

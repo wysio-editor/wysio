@@ -229,6 +229,15 @@ createEditor(el, { locale: 'nl', messages: { bold: 'Dikgedrukt' } }); // overrid
 
 Missing strings fall back to English. Add more languages with `registerLocale('de', messages)`; the full list of keys is in `defaultMessages` (and `nl` shows a complete translation). The web component takes a `locale` attribute. The language is set when the editor is created.
 
+### Accessibility
+
+- The toolbar is one tab stop (`role="toolbar"`): arrow keys, Home and End move between items, Alt+F10 jumps from the text to the toolbar and Escape goes back. Items that don't fit are in a **More** disclosure.
+- Toggles use `aria-pressed`; buttons that open popovers use `aria-haspopup` / `aria-expanded`; unavailable items use `aria-disabled` and stay focusable.
+- Dialogs and menus open with focus inside, support arrow keys where they have a list or grid, close on Escape (focus returns to the text) and close when focus leaves them.
+- All labels are translated, and the toolbar and dialogs carry the UI language in `lang`.
+- Colours meet WCAG AA contrast in light and dark mode; targets are at least 24px. In forced colours (Windows high contrast), pressed and selected states are shown with outlines; animations stop with `prefers-reduced-motion`.
+- The E2E suite runs axe (WCAG 2.2 AA + best practices) on the demo with every popover open, in light, dark and Dutch.
+
 ### Theming
 
-Override any `--wysio-*` CSS variable. Dark mode: `data-theme="dark"` on the editor or any ancestor.
+Override any `--wysio-*` CSS variable (check contrast when you change colours). Dark mode: `data-theme="dark"` on the editor or any ancestor.

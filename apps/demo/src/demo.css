@@ -4,6 +4,7 @@
   --page-fg: #1f2328;
   --panel-bg: #f6f8fa;
   --panel-border: #d0d7de;
+  --muted: #57606a;
 }
 
 :root[data-theme='dark'] {
@@ -12,6 +13,7 @@
   --page-fg: #e6edf3;
   --panel-bg: #0d1117;
   --panel-border: #30363d;
+  --muted: #9198a1;
 }
 
 body {
@@ -39,7 +41,7 @@ body {
 
 .bar small {
   font-weight: normal;
-  opacity: 0.6;
+  color: var(--muted);
 }
 
 main {
@@ -92,4 +94,19 @@ pre {
   display: flex;
   gap: 1.25rem;
   align-items: center;
+}
+
+.field {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.form-actions button,
+.bar select {
+  font: inherit;
+  color: var(--page-fg);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
 }
