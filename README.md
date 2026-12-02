@@ -6,10 +6,11 @@ Website: https://www.wysio-editor.com
 
 ## Packages
 
-| Path            | npm       | Description                                  |
-| --------------- | --------- | -------------------------------------------- |
-| `packages/core` | `wysio`   | Core editor + `<wysio-editor>` web component |
-| `apps/demo`     | (private) | Vite demo for manual testing                 |
+| Path            | npm          | Description                                  |
+| --------------- | ------------ | -------------------------------------------- |
+| `packages/core` | `wysio`      | Core editor + `<wysio-editor>` web component |
+| `packages/vue`  | `@wysio/vue` | Vue 3 component (`<WysioEditor v-model>`)    |
+| `apps/demo`     | (private)    | Vite demo for manual testing                 |
 
 ## Development
 
@@ -17,12 +18,12 @@ Requires Node 22+ (see `.nvmrc`) and npm.
 
 ```sh
 npm install
-npm run dev         # demo app on http://localhost:5180
+npm run dev         # demo app on http://localhost:5180 (Vue page: /vue.html)
 npm run lint        # ESLint + Prettier check
 npm run typecheck
 npm test            # Vitest (jsdom)
 npm run test:e2e    # Playwright (Chromium, Firefox, WebKit)
-npm run build       # ESM + IIFE + .d.ts + CSS in packages/core/dist
+npm run build       # packages/*/dist: ESM, IIFE (core), .d.ts and CSS
 npm run size        # bundle sizes
 ```
 
