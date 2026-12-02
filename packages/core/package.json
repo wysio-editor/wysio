@@ -36,6 +36,7 @@
       "import": "./dist/markdown.js"
     },
     "./style.css": "./dist/style.css",
+    "./prose.css": "./dist/prose.css",
     "./package.json": "./package.json"
   },
   "files": [

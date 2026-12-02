@@ -116,7 +116,18 @@ Output is plain `<table><tbody><tr><th|td>`; `colspan`/`rowspan` from pasted con
 - **Text colour and highlight** (`textColor`, `highlight`) from a palette of 8 colours each, output as `<span class="wysio-color-red">` and `<mark class="wysio-highlight-yellow">`. Inline `color` / `background-color` styles that match a palette colour are read on input; other colours are dropped. Use your own palettes with the `textColors` / `highlightColors` options (also in JSON options), e.g. `textColors: [{ name: 'brand', value: '#0a7', label: 'Brand' }]`; the editor adds their CSS to the page itself, also under a strict Content Security Policy. Pages that display the content need the CSS from `paletteCSS('text', colors)` in their stylesheet.
 - **Clear formatting** (`clearFormatting`, Ctrl/Cmd+\\) removes all marks except links and resets alignment.
 
-All formatting is output as `wysio-*` classes (no inline styles), so stored HTML works with a strict Content Security Policy and a simple server-side allowlist. Pages that display the content need the alignment, image and palette rules from `wysio/style.css`.
+All formatting is output as `wysio-*` classes (no inline styles), so stored HTML works with a strict Content Security Policy and a simple server-side allowlist.
+
+### Displaying stored content
+
+Wrap stored HTML in `.wysio-prose` and load `wysio/prose.css` (also on the CDN as `dist/prose.css`): the content typography, alignment, image and default palette rules, without the editor's chrome (padding, minimum height, toolbar). `style.css` already contains it.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wysio@alpha/dist/prose.css" />
+<div class="wysio-prose">…stored HTML…</div>
+```
+
+The content inherits your page's font and colour. Theme it with the same `--wysio-*` variables as the editor (`--wysio-link`, `--wysio-border`, `--wysio-code-bg`, `--wysio-quote-border`, `--wysio-muted`, `--wysio-table-header-bg`), set on `.wysio-prose` or an ancestor; `data-theme="dark"` on it or an ancestor switches to the dark values. Custom palettes still need `paletteCSS()`.
 
 ### Source view
 

@@ -74,6 +74,8 @@ mountEditor(localeSelect.value, initial);
 
 function render() {
   $('#html-output').textContent = editor.getHTML();
+  // getHTML() is sanitised by the schema, so it is safe to display.
+  $('#prose-output').innerHTML = editor.getHTML();
   $('#markdown-output').textContent = editor.getMarkdown();
   $('#json-output').textContent = JSON.stringify(editor.getJSON(), null, 2);
 }
