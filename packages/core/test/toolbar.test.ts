@@ -104,3 +104,30 @@ describe('Toolbar', () => {
     );
   });
 });
+
+describe('popover focus', () => {
+  it('closes a popover when focus moves outside it', () => {
+    const { el, editor } = mount({ content: '<p>site</p>' });
+    const { state } = editor.view;
+    editor.view.dispatch(state.tr.setSelection(TextSelection.create(state.doc, 1, 5)));
+    el.querySelector<HTMLButtonElement>('[data-item=link]')!.click();
+    const dialog = el.querySelector<HTMLElement>('[role=dialog]')!;
+    const input = dialog.querySelector<HTMLInputElement>('input[name=href]')!;
+    const outside = el.querySelector<HTMLButtonElement>('[data-item=bold]')!;
+    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+    expect(dialog.hidden).toBe(true);
+  });
+
+  it('returns focus to the editor on Escape, even when opened from the toolbar', () => {
+    const { el, editor } = mount({ content: '<p>site</p>' });
+    const button = el.querySelector<HTMLButtonElement>('[data-item=table]')!;
+    button.focus();
+    button.click();
+    const popover = el.querySelector<HTMLElement>('.wysio-popover-table')!;
+    (document.activeElement as HTMLElement).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(popover.hidden).toBe(true);
+    expect(document.activeElement).toBe(editor.view.dom);
+  });
+});

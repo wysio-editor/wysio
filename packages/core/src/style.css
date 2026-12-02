@@ -13,7 +13,9 @@
   --wysio-toolbar-bg: #f6f8fa;
   --wysio-tool-hover: rgb(0 0 0 / 0.06);
   --wysio-tool-active-bg: color-mix(in srgb, var(--wysio-accent) 14%, transparent);
-  --wysio-tool-active-fg: var(--wysio-accent);
+  /* Darker than the accent so pressed menu items keep 4.5:1 text contrast. */
+  --wysio-tool-active-fg: #1d4ed8;
+  --wysio-button-primary-fg: #ffffff;
   --wysio-code-bg: rgb(0 0 0 / 0.06);
   --wysio-quote-border: #d0d7de;
   --wysio-link: var(--wysio-accent);
@@ -42,6 +44,9 @@
   --wysio-muted: #8b949e;
   --wysio-border: #30363d;
   --wysio-accent: #4493f8;
+  --wysio-tool-active-fg: #79b8ff;
+  /* Dark text: white on the lighter dark-mode accent is only about 3:1. */
+  --wysio-button-primary-fg: #0d1117;
   --wysio-toolbar-bg: #161b22;
   --wysio-tool-hover: rgb(255 255 255 / 0.08);
   --wysio-code-bg: rgb(255 255 255 / 0.1);
@@ -336,7 +341,7 @@ wysio-editor {
 .wysio-button-primary {
   background: var(--wysio-accent);
   border-color: var(--wysio-accent);
-  color: #fff;
+  color: var(--wysio-button-primary-fg);
 }
 
 /* Images */
@@ -454,13 +459,14 @@ wysio-editor {
 
 .wysio-table-grid {
   display: grid;
-  grid-template-columns: repeat(10, 1.125rem);
+  /* 24px targets (WCAG 2.2 target size). */
+  grid-template-columns: repeat(10, 1.5rem);
   gap: 2px;
 }
 
 .wysio-table-cell {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
   border: 1px solid var(--wysio-border);
   border-radius: 2px;
@@ -776,4 +782,43 @@ wysio-editor {
 
 .wysio-tool[aria-expanded='true'] {
   background: var(--wysio-tool-hover);
+}
+
+/* Accessibility: reduced motion and forced colours (Windows high contrast) */
+@media (prefers-reduced-motion: reduce) {
+  .wysio-content .ProseMirror-gapcursor::after {
+    animation: none;
+  }
+
+  .wysio-upload-bar {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /* Backgrounds are removed in forced colours: show states with outlines instead. */
+  .wysio-tool[aria-pressed='true'],
+  .wysio-tool[aria-expanded='true'],
+  .wysio-menu-item[aria-pressed='true'],
+  .wysio-table-cell.wysio-active,
+  .wysio-swatch[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .wysio-swatch {
+    forced-color-adjust: none;
+  }
+
+  .wysio-separator,
+  .wysio-upload-bar,
+  .wysio-content .selectedCell::after {
+    background: Highlight;
+  }
+
+  .wysio-tool[aria-disabled='true'],
+  .wysio-select:disabled,
+  .wysio-menu-item:disabled {
+    color: GrayText;
+  }
 }
