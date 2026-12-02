@@ -40,6 +40,17 @@ export const icons = {
   tableDelete: svg(
     '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 9 6 6M15 9l-6 6"/>',
   ),
+  alignLeft: svg('<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'),
+  alignCenter: svg('<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>'),
+  alignRight: svg('<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'),
+  alignJustify: svg('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'),
+  textColor: svg(
+    '<path d="m6 16 6-12 6 12M8.5 11h7"/><path d="M4 20h16" stroke-width="3" stroke="var(--wysio-icon-accent, currentColor)"/>',
+  ),
+  highlight: svg(
+    '<path d="m9 11-5 5v3h3l5-5M9 11l4-4 4 4-4 4zM13 7l2-2a1.4 1.4 0 0 1 2 0l2 2a1.4 1.4 0 0 1 0 2l-2 2"/><path d="M14 20h6" stroke-width="3"/>',
+  ),
+  clearFormatting: svg('<path d="M6 5h11M11.5 5 8 19M4 4l16 16"/><path d="M12 19h3"/>'),
   undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   redo: svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
 };

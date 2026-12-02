@@ -17,5 +17,11 @@ export function buildSchema(plugins: readonly WysioPlugin[]): Schema {
       marks[name] = spec;
     }
   }
+  for (const plugin of plugins) {
+    for (const [name, extend] of Object.entries(plugin.schema?.extendNodes ?? {})) {
+      const spec = nodes[name];
+      if (spec) nodes[name] = extend(spec);
+    }
+  }
   return new Schema({ nodes, marks });
 }

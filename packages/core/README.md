@@ -77,6 +77,14 @@ The `table` toolbar item opens a size picker (up to 10 × 10, optional header ro
 
 Output is plain `<table><tbody><tr><th|td>`; `colspan`/`rowspan` from pasted content are kept (integers 1–50), all styling attributes are dropped. Merging cells and resizing columns are not part of the free editor.
 
+### Alignment, colours and clear formatting
+
+- **Alignment** (`align` menu, or `alignLeft` / `alignCenter` / `alignRight` / `alignJustify`; Ctrl/Cmd+Shift+L/E/R/J) on paragraphs and headings, output as `class="wysio-align-center"` etc. TinyMCE's `style="text-align: …"` is read on input.
+- **Text colour and highlight** (`textColor`, `highlight`) from a palette of 8 colours each, output as `<span class="wysio-color-red">` and `<mark class="wysio-highlight-yellow">`. Inline `color` / `background-color` styles that match a palette colour are read on input; other colours are dropped. Use your own palette with `plugins: [textColor({ colors: [{ name: 'brand', value: '#0a7' }] })]` and add the CSS from `paletteCSS('text', colors)` to your stylesheet.
+- **Clear formatting** (`clearFormatting`, Ctrl/Cmd+\\) removes all marks except links and resets alignment.
+
+All formatting is output as `wysio-*` classes (no inline styles), so stored HTML works with a strict Content Security Policy and a simple server-side allowlist. Pages that display the content need the alignment, image and palette rules from `wysio/style.css`.
+
 ### Paste
 
 Pasted HTML (Word, Google Docs, Outlook, web pages) is cleaned before the schema parses it: comments, Office markup, scripts, styles, form controls, `style`/`class`/`id` and empty paragraphs are removed, `span`/`font` are unwrapped, and bold/italic/underline/strike written as inline styles (Google Docs) become tags. Word list paragraphs become flat `<ul>`/`<ol>` lists. Headings, lists, links, tables and images (when the image plugin is enabled) are kept. The aim is clean output, not a faithful copy of the source formatting.
@@ -97,6 +105,8 @@ createEditor(el, {
 `heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `table`, `link`, `unlink`, `image`, `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
 
 ### Plugins
+
+Plugins can add nodes and marks, change nodes from other plugins (`schema.extendNodes`), and add toolbar items, key bindings, input rules and ProseMirror plugins.
 
 ```ts
 import { toggleMark } from 'prosemirror-commands';

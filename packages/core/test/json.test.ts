@@ -5,9 +5,14 @@ describe('JSON', () => {
   const doc: JSONContent = {
     type: 'doc',
     content: [
-      { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Title' }] },
+      {
+        type: 'heading',
+        attrs: { level: 2, align: 'center' },
+        content: [{ type: 'text', text: 'Title' }],
+      },
       {
         type: 'paragraph',
+        attrs: { align: 'right' },
         content: [
           { type: 'text', text: 'Hello ' },
           { type: 'text', marks: [{ type: 'bold' }, { type: 'italic' }], text: 'world' },
@@ -25,16 +30,28 @@ describe('JSON', () => {
         content: [
           {
             type: 'list_item',
-            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'item' }] }],
+            content: [
+              {
+                type: 'paragraph',
+                attrs: { align: null },
+                content: [{ type: 'text', text: 'item' }],
+              },
+            ],
           },
         ],
       },
       {
         type: 'blockquote',
-        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'q' }] }],
+        content: [
+          { type: 'paragraph', attrs: { align: null }, content: [{ type: 'text', text: 'q' }] },
+        ],
       },
       { type: 'horizontal_rule' },
-      { type: 'paragraph', content: [{ type: 'text', marks: [{ type: 'code' }], text: 'x' }] },
+      {
+        type: 'paragraph',
+        attrs: { align: null },
+        content: [{ type: 'text', marks: [{ type: 'code' }], text: 'x' }],
+      },
     ],
   };
 

@@ -46,6 +46,11 @@ export interface WysioPlugin {
   schema?: {
     nodes?: Record<string, NodeSpec>;
     marks?: Record<string, MarkSpec>;
+    /**
+     * Changes node specs defined by other plugins (e.g. adding an attribute to
+     * `paragraph`). Applied after all nodes are collected; missing nodes are skipped.
+     */
+    extendNodes?: Record<string, (spec: NodeSpec) => NodeSpec>;
   };
   /** Toolbar items, keyed by the name used in the `toolbar` option. */
   toolbarItems?: (ctx: PluginContext) => Record<string, ToolbarItem>;

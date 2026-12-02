@@ -112,6 +112,11 @@ const isBlank = (text: string | null) => !(text ?? '').replace(/[\s\u00a0\u200b]
  * `span`/`font`; removes empty paragraphs. The result is clean, not a faithful copy.
  */
 export function cleanPastedHTML(html: string, doc: Document = document): string {
+  // Copied from a ProseMirror editor (ours, or another one): already clean, and the
+  // data-pm-slice attribute must survive for correct open-ended slices. The schema
+  // still sanitises it.
+  if (/<[^>]+\sdata-pm-slice=/.test(html)) return html;
+
   const Parser = doc.defaultView?.DOMParser ?? DOMParser;
   const parsed = new Parser().parseFromString(html, 'text/html');
   const body = parsed.body;
@@ -157,14 +162,20 @@ export function cleanPastedHTML(html: string, doc: Document = document): string 
   for (const el of [...body.querySelectorAll('*')]) {
     // Keep images intact: their class/style/align carry alignment the image plugin reads.
     if (el.tagName === 'IMG') continue;
+    // Our own formatting classes (alignment, colours) survive, e.g. when pasting from a
+    // page that displays Wysio content.
+    const ownClasses = [...el.classList].filter((c) => c.startsWith('wysio-'));
     for (const attr of [...el.attributes]) {
       if (!KEEP_ATTRIBUTES.has(attr.name.toLowerCase())) el.removeAttribute(attr.name);
     }
+    if (ownClasses.length) el.setAttribute('class', ownClasses.join(' '));
   }
 
   // Wrappers without meaning: span, font and Office namespaced tags (<o:p>, <w:sdt>, …).
   [...body.querySelectorAll('*')].reverse().forEach((el) => {
-    if (el.tagName === 'SPAN' || el.tagName === 'FONT' || el.tagName.includes(':')) unwrap(el);
+    // Spans that still carry one of our classes (e.g. a colour) are kept.
+    const plain = el.tagName === 'SPAN' || el.tagName === 'FONT';
+    if ((plain && !el.hasAttribute('class')) || el.tagName.includes(':')) unwrap(el);
   });
 
   body.querySelectorAll('br').forEach((br) => {

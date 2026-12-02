@@ -1,0 +1,374 @@
+import { toggleMark } from 'prosemirror-commands';
+import type { MarkType } from 'prosemirror-model';
+import type { Command, EditorState } from 'prosemirror-state';
+import type { Editor } from '../editor';
+import { icons } from '../icons';
+import { definePlugin, type WysioPlugin } from '../plugin';
+import { getPopover, Popover } from '../ui/popover';
+
+export interface PaletteColor {
+  /**
+   * Identifier (`a-z`, digits, `-`): used in the class (`wysio-color-{name}`) and for the
+   * label (`color.{name}` message, or the name itself).
+   */
+  name: string;
+  /** Hex colour: `#rgb` or `#rrggbb`. */
+  value: string;
+  /** Label override. */
+  label?: string;
+}
+
+export interface ColorOptions {
+  /** The only colours that are accepted, in picker order. */
+  colors?: readonly PaletteColor[];
+}
+
+export const DEFAULT_TEXT_COLORS: readonly PaletteColor[] = [
+  { name: 'gray', value: '#868e96' },
+  { name: 'red', value: '#e03131' },
+  { name: 'orange', value: '#e8590c' },
+  { name: 'green', value: '#2f9e44' },
+  { name: 'teal', value: '#0c8599' },
+  { name: 'blue', value: '#1971c2' },
+  { name: 'violet', value: '#6741d9' },
+  { name: 'pink', value: '#c2255c' },
+];
+
+export const DEFAULT_HIGHLIGHT_COLORS: readonly PaletteColor[] = [
+  { name: 'yellow', value: '#ffec99' },
+  { name: 'green', value: '#b2f2bb' },
+  { name: 'blue', value: '#a5d8ff' },
+  { name: 'pink', value: '#fcc2d7' },
+  { name: 'orange', value: '#ffd8a8' },
+  { name: 'violet', value: '#d0bfff' },
+  { name: 'red', value: '#ffc9c9' },
+  { name: 'gray', value: '#e9ecef' },
+];
+
+const hex2 = (n: number) => n.toString(16).padStart(2, '0');
+
+/** `#abc`, `#aabbcc` or `rgb(…)`/`rgba(…, 1)` → `#aabbcc`; anything else → `null`. */
+export function normalizeColor(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const v = value.trim().toLowerCase();
+  let m = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(v);
+  if (m) return `#${m[1]}${m[1]}${m[2]}${m[2]}${m[3]}${m[3]}`;
+  if (/^#[0-9a-f]{6}$/.test(v)) return v;
+  m = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(1|1\.0+)\s*)?\)$/.exec(v);
+  if (m) {
+    const parts = [m[1], m[2], m[3]].map(Number);
+    if (parts.every((n) => n <= 255)) return `#${parts.map(hex2).join('')}`;
+  }
+  return null;
+}
+
+const NAME = /^[a-z][a-z0-9-]*$/;
+
+function createPalette(colors: readonly PaletteColor[]) {
+  const entries = colors.map((c) => {
+    const value = normalizeColor(c.value);
+    if (!value || !NAME.test(c.name)) {
+      throw new Error(`[wysio] Invalid palette colour "${c.name}" (${c.value}).`);
+    }
+    return { ...c, value };
+  });
+  const byName = new Map(entries.map((c) => [c.name, c]));
+  const byValue = new Map(entries.map((c) => [c.value, c.name]));
+  return {
+    colors: entries,
+    /** The palette name for a stored name, or null. */
+    name: (value: unknown) => (typeof value === 'string' && byName.has(value) ? value : null),
+    /** The palette name for a CSS colour value, or null when it is not in the palette. */
+    fromCSS: (value: unknown) => byValue.get(normalizeColor(value) ?? '') ?? null,
+    /** The palette name in a `{prefix}{name}` class on the element, or null. */
+    fromClass: (el: HTMLElement, prefix: string) => {
+      for (const cls of el.classList) {
+        if (cls.startsWith(prefix) && byName.has(cls.slice(prefix.length))) {
+          return cls.slice(prefix.length);
+        }
+      }
+      return null;
+    },
+    value: (name: string) => byName.get(name)?.value ?? null,
+  };
+}
+
+/**
+ * CSS rules for a custom palette, for pages that display editor content (and for the
+ * editor itself). The default palettes are already in `wysio/style.css`.
+ */
+export function paletteCSS(kind: 'text' | 'highlight', colors: readonly PaletteColor[]): string {
+  const palette = createPalette(colors);
+  return palette.colors
+    .map((c) =>
+      kind === 'text'
+        ? `.wysio-color-${c.name} { color: ${c.value}; }`
+        : `.wysio-highlight-${c.name} { background-color: ${c.value}; }`,
+    )
+    .join('\n');
+}
+
+type Palette = ReturnType<typeof createPalette>;
+
+export function setColorMark(type: MarkType, color: string): Command {
+  return (state, dispatch) => {
+    if (!toggleMark(type)(state)) return false;
+    if (dispatch) {
+      const mark = type.create({ color });
+      const tr = state.tr;
+      if (state.selection.empty) tr.addStoredMark(mark);
+      else
+        for (const { $from, $to } of state.selection.ranges) tr.addMark($from.pos, $to.pos, mark);
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+}
+
+export function removeColorMark(type: MarkType): Command {
+  return (state, dispatch) => {
+    if (dispatch) {
+      const tr = state.tr;
+      if (state.selection.empty) tr.removeStoredMark(type);
+      else
+        for (const { $from, $to } of state.selection.ranges)
+          tr.removeMark($from.pos, $to.pos, type);
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+}
+
+/** The colour name of `type` at the selection, when it is the same everywhere. */
+export function activeColor(state: EditorState, type: MarkType): string | null {
+  const { empty, $from, from, to } = state.selection;
+  if (empty)
+    return (type.isInSet(state.storedMarks ?? $from.marks())?.attrs.color as string) ?? null;
+  let color: string | null | undefined;
+  let mixed = false;
+  state.doc.nodesBetween(from, to, (node) => {
+    if (!node.isText) return;
+    const c = (type.isInSet(node.marks)?.attrs.color as string | undefined) ?? null;
+    if (color === undefined) color = c;
+    else if (color !== c) mixed = true;
+  });
+  return mixed ? null : (color ?? null);
+}
+
+const colorLabel = (editor: Editor, color: PaletteColor) => {
+  if (color.label) return color.label;
+  const key = `color.${color.name}`;
+  const text = editor.t(key);
+  return text === key ? color.name : text;
+};
+
+const COLUMNS = 4;
+
+class PalettePopover extends Popover {
+  private swatches: { button: HTMLButtonElement; value: string }[] = [];
+
+  constructor(
+    editor: Editor,
+    label: string,
+    private type: MarkType,
+    palette: Palette,
+    removeLabel: string,
+    swatchStyle: 'text' | 'background',
+  ) {
+    super(editor, label);
+    const doc = editor.dom.ownerDocument;
+    const grid = doc.createElement('div');
+    grid.className = 'wysio-palette';
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', label);
+    for (const color of palette.colors) {
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.className = `wysio-swatch wysio-swatch-${swatchStyle}`;
+      button.style.setProperty('--wysio-swatch', color.value);
+      button.setAttribute('aria-label', colorLabel(editor, color));
+      button.title = colorLabel(editor, color);
+      button.setAttribute('aria-pressed', 'false');
+      button.tabIndex = -1;
+      if (swatchStyle === 'text') button.textContent = 'A';
+      button.addEventListener('click', () => this.apply(color.name));
+      grid.appendChild(button);
+      this.swatches.push({ button, value: color.name });
+    }
+    grid.addEventListener('keydown', this.onKey);
+
+    const remove = doc.createElement('button');
+    remove.type = 'button';
+    remove.className = 'wysio-button wysio-palette-remove';
+    remove.dataset.action = 'remove';
+    remove.textContent = removeLabel;
+    remove.addEventListener('click', () => {
+      this.close(false);
+      this.editor.exec(removeColorMark(this.type));
+    });
+    this.dom.append(grid, remove);
+  }
+
+  open(): void {
+    const { state } = this.editor.view;
+    const current = activeColor(state, this.type);
+    let focus = this.swatches[0];
+    for (const swatch of this.swatches) {
+      const on = swatch.value === current;
+      swatch.button.setAttribute('aria-pressed', String(on));
+      if (on) focus = swatch;
+    }
+    for (const swatch of this.swatches) swatch.button.tabIndex = swatch === focus ? 0 : -1;
+    this.show(state.selection.from, focus?.button ?? this.dom);
+  }
+
+  private apply(name: string): void {
+    this.close(false);
+    this.editor.exec(setColorMark(this.type, name));
+  }
+
+  private onKey = (e: KeyboardEvent) => {
+    const buttons = this.swatches.map((s) => s.button);
+    const index = buttons.indexOf(e.target as HTMLButtonElement);
+    if (index === -1) return;
+    const moves: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowDown: COLUMNS,
+      ArrowUp: -COLUMNS,
+    };
+    let next: number | null = null;
+    if (e.key in moves) next = Math.min(buttons.length - 1, Math.max(0, index + moves[e.key]!));
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = buttons.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    buttons.forEach((b, i) => (b.tabIndex = i === next ? 0 : -1));
+    buttons[next]?.focus();
+  };
+}
+
+/** Text colour, limited to a palette. Output: `<span class="wysio-color-{name}">`. */
+export function textColor(options: ColorOptions = {}): WysioPlugin {
+  const palette = createPalette(options.colors ?? DEFAULT_TEXT_COLORS);
+  return definePlugin({
+    name: 'textColor',
+    schema: {
+      marks: {
+        text_color: {
+          attrs: { color: { validate: 'string' } },
+          parseDOM: [
+            {
+              tag: 'span',
+              getAttrs: (dom) => {
+                const color = palette.fromClass(dom as HTMLElement, 'wysio-color-');
+                return color ? { color } : false;
+              },
+            },
+            {
+              style: 'color',
+              getAttrs: (value) => {
+                const color = palette.fromCSS(value);
+                return color ? { color } : false;
+              },
+            },
+          ],
+          toDOM: (mark) => {
+            const color = palette.name(mark.attrs.color);
+            return ['span', color ? { class: `wysio-color-${color}` } : {}, 0];
+          },
+        },
+      },
+    },
+    toolbarItems: ({ schema, editor }) => {
+      const type = schema.marks.text_color!;
+      return {
+        textColor: {
+          label: editor.t('textColor'),
+          icon: icons.textColor,
+          run: (ed) =>
+            getPopover(
+              ed,
+              'textColor',
+              () =>
+                new PalettePopover(
+                  ed,
+                  ed.t('textColor'),
+                  type,
+                  palette,
+                  ed.t('color.remove'),
+                  'text',
+                ),
+            ).open(),
+          isActive: (state) => activeColor(state, type) !== null,
+          isEnabled: (state) => toggleMark(type)(state),
+        },
+      };
+    },
+  });
+}
+
+/** Highlight, limited to a palette. Output: `<mark class="wysio-highlight-{name}">`. */
+export function highlight(options: ColorOptions = {}): WysioPlugin {
+  const palette = createPalette(options.colors ?? DEFAULT_HIGHLIGHT_COLORS);
+  const fallback = palette.colors[0]?.name;
+  return definePlugin({
+    name: 'highlight',
+    schema: {
+      marks: {
+        highlight: {
+          attrs: { color: { validate: 'string' } },
+          parseDOM: [
+            {
+              tag: 'mark',
+              getAttrs: (dom) => {
+                const el = dom as HTMLElement;
+                const color =
+                  palette.fromClass(el, 'wysio-highlight-') ??
+                  palette.fromCSS(el.style.backgroundColor) ??
+                  fallback;
+                return color ? { color } : false;
+              },
+            },
+            {
+              style: 'background-color',
+              getAttrs: (value) => {
+                const color = palette.fromCSS(value);
+                return color ? { color } : false;
+              },
+            },
+          ],
+          toDOM: (mark) => {
+            const color = palette.name(mark.attrs.color);
+            return ['mark', color ? { class: `wysio-highlight-${color}` } : {}, 0];
+          },
+        },
+      },
+    },
+    toolbarItems: ({ schema, editor }) => {
+      const type = schema.marks.highlight!;
+      return {
+        highlight: {
+          label: editor.t('highlight'),
+          icon: icons.highlight,
+          run: (ed) =>
+            getPopover(
+              ed,
+              'highlight',
+              () =>
+                new PalettePopover(
+                  ed,
+                  ed.t('highlight'),
+                  type,
+                  palette,
+                  ed.t('highlight.remove'),
+                  'background',
+                ),
+            ).open(),
+          isActive: (state) => activeColor(state, type) !== null,
+          isEnabled: (state) => toggleMark(type)(state),
+        },
+      };
+    },
+  });
+}

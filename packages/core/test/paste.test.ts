@@ -23,6 +23,16 @@ describe('paste corpus', () => {
 });
 
 describe('paste behaviour', () => {
+  it('keeps formatting when copying and pasting within the editor', () => {
+    const source = mount({
+      content: '<p class="wysio-align-right">a <span class="wysio-color-red">red</span></p>',
+    }).editor;
+    const { dom, text } = source.view.serializeForClipboard(source.view.state.doc.slice(0));
+    const { editor } = mount();
+    paste(editor, { html: dom.innerHTML, text });
+    expect(editor.getHTML()).toBe(source.getHTML());
+  });
+
   it('pastes plain text with Shift held (Mod-Shift-V)', () => {
     const { editor } = mount();
     paste(
@@ -65,6 +75,19 @@ describe('paste behaviour', () => {
 });
 
 describe('cleanPastedHTML', () => {
+  it('leaves HTML copied from a ProseMirror editor alone', () => {
+    const input = '<ul data-pm-slice="1 1 []"><li><p class="wysio-align-center">a</p></li></ul>';
+    expect(cleanPastedHTML(input)).toBe(input);
+  });
+
+  it('keeps wysio- classes from pages that display Wysio content', () => {
+    expect(
+      cleanPastedHTML(
+        '<p class="wysio-align-center lead">a <span class="wysio-color-red x">b</span></p>',
+      ),
+    ).toBe('<p class="wysio-align-center">a <span class="wysio-color-red">b</span></p>');
+  });
+
   it('removes comments, styles and attributes but keeps what the schema reads', () => {
     expect(
       cleanPastedHTML(
