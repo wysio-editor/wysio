@@ -133,9 +133,10 @@ export class Toolbar {
 
   update(state: EditorState): void {
     const editable = this.editor.isEditable;
+    const wysiwyg = this.editor.mode === 'wysiwyg';
     for (const control of this.controls) {
       const { item, el } = control;
-      let enabled = editable;
+      let enabled = item.availableInSourceMode || (editable && wysiwyg);
       if (enabled) {
         if (item.isEnabled) enabled = item.isEnabled(state, this.editor);
         else if (control.kind === 'button' && control.item.command)
@@ -146,8 +147,11 @@ export class Toolbar {
         control.el.value = control.item.getValue(state);
       } else {
         el.setAttribute('aria-disabled', String(!enabled));
-        if (control.item.isActive)
-          el.setAttribute('aria-pressed', String(control.item.isActive(state)));
+        if (control.item.isActive) {
+          // In source mode only items that work there show a pressed state.
+          const active = (wysiwyg || !!item.availableInSourceMode) && control.item.isActive(state);
+          el.setAttribute('aria-pressed', String(active));
+        }
       }
     }
   }

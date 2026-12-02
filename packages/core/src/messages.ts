@@ -65,6 +65,8 @@ export const defaultMessages = {
   'color.violet': 'Violet',
   'color.pink': 'Pink',
   clearFormatting: 'Clear formatting',
+  source: 'Source code',
+  'source.label': 'HTML source',
   undo: 'Undo',
   redo: 'Redo',
   'link.dialog': 'Edit link',

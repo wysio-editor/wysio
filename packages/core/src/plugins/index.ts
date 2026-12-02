@@ -11,6 +11,7 @@ import { lists } from './lists';
 import { bold, code, italic, strike, underline } from './marks';
 import { paste } from './paste';
 import { placeholder } from './placeholder';
+import { source } from './source';
 import { table } from './table';
 
 export {
@@ -30,6 +31,7 @@ export {
   lists,
   paste,
   placeholder,
+  source,
   strike,
   table,
   textColor,
@@ -51,6 +53,7 @@ export {
 } from './image';
 export { createTable, insertTable, MAX_TABLE_SIZE, openTableMenu, toggleHeaderRow } from './table';
 export { cleanPastedHTML } from './paste';
+export { toggleSourceView } from './source';
 export {
   ALIGNMENTS,
   isAlignmentActive,
@@ -96,6 +99,7 @@ export const defaultPlugins = [
   alignment,
   clearFormattingPlugin,
   paste,
+  source,
   history,
   placeholder,
 ];

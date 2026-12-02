@@ -13,6 +13,11 @@ interface ToolbarItemBase {
   label: string;
   /** Whether the item can be used in the current state. Defaults to the command's dry run. */
   isEnabled?: (state: EditorState, editor: Editor) => boolean;
+  /**
+   * Keep the item usable in source mode and when the editor is read-only (e.g. the
+   * source toggle itself). Other items are disabled then.
+   */
+  availableInSourceMode?: boolean;
 }
 
 export interface ToolbarButton extends ToolbarItemBase {
