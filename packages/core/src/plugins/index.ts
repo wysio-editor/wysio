@@ -7,6 +7,7 @@ import { link } from './link';
 import { lists } from './lists';
 import { bold, code, italic, strike, underline } from './marks';
 import { placeholder } from './placeholder';
+import { table } from './table';
 
 export {
   base,
@@ -23,6 +24,7 @@ export {
   lists,
   placeholder,
   strike,
+  table,
   underline,
 };
 export {
@@ -39,6 +41,7 @@ export {
   type UploadHandler,
   type UploadResult,
 } from './image';
+export { createTable, insertTable, MAX_TABLE_SIZE, openTableMenu, toggleHeaderRow } from './table';
 export { openLinkDialog, removeLink, setLink, type LinkAttrs } from './link';
 
 /**
@@ -51,6 +54,7 @@ export const defaultPlugins = [
   blockquote,
   lists,
   horizontalRule,
+  table,
   hardBreak,
   image(),
   link,
