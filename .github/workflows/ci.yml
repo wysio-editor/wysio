@@ -28,14 +28,26 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # Browsers and their system packages come preinstalled in the official image, which
+    # avoids a slow apt install on every run. Keep the tag equal to the exact
+    # @playwright/test version in package.json (the first step checks this).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v7
+      - name: Check that the image matches @playwright/test
+        run: |
+          expected=$(node -p "require('./package.json').devDependencies['@playwright/test']")
+          grep -q "mcr.microsoft.com/playwright:v$expected-" .github/workflows/ci.yml || {
+            echo "::error::Update the Playwright container image in ci.yml to v$expected"
+            exit 1
+          }
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
