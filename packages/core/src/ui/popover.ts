@@ -8,6 +8,8 @@ let popoverCount = 0;
  */
 export class Popover {
   readonly dom: HTMLElement;
+  /** Set by `getPopover`; toolbar buttons with the same `popover` key track it. */
+  key = '';
   /** Unique prefix for element ids inside this popover. */
   protected readonly uid = `wysio-pop-${++popoverCount}`;
   private returnFocus: HTMLElement | null = null;
@@ -40,6 +42,7 @@ export class Popover {
   protected show(pos: number, focus: HTMLElement): void {
     this.returnFocus = this.editor.dom.ownerDocument.activeElement as HTMLElement | null;
     this.dom.hidden = false;
+    this.notify(true);
     this.position(pos);
     this.editor.dom.ownerDocument.addEventListener('mousedown', this.onOutside, true);
     focus.focus();
@@ -49,10 +52,18 @@ export class Popover {
     if (!this.isOpen) return;
     this.dom.hidden = true;
     this.editor.dom.ownerDocument.removeEventListener('mousedown', this.onOutside, true);
+    this.notify(false);
     if (!restoreFocus) return;
     const back = this.returnFocus;
     if (back && back !== this.editor.view.dom && this.editor.dom.contains(back)) back.focus();
     else this.editor.focus();
+  }
+
+  /** Announces open/close on the editor root (`wysio:popover`), e.g. for aria-expanded. */
+  private notify(open: boolean): void {
+    this.editor.dom.dispatchEvent(
+      new CustomEvent('wysio:popover', { detail: { key: this.key, open } }),
+    );
   }
 
   destroy(): void {
@@ -92,7 +103,11 @@ export function getPopover<T extends Popover>(editor: Editor, key: string, creat
     });
   }
   let popover = map.get(key) as T | undefined;
-  if (!popover) map.set(key, (popover = create()));
+  if (!popover) {
+    popover = create();
+    popover.key = key;
+    map.set(key, popover);
+  }
   return popover;
 }
 

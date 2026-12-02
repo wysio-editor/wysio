@@ -110,6 +110,13 @@ export function paletteCSS(kind: 'text' | 'highlight', colors: readonly PaletteC
 
 type Palette = ReturnType<typeof createPalette>;
 
+/** Colours the bar under the toolbar icon with the colour at the selection. */
+function showColor(el: HTMLElement, palette: Palette, name: string | null): void {
+  const value = name ? palette.value(name) : null;
+  if (value) el.style.setProperty('--wysio-icon-accent', value);
+  else el.style.removeProperty('--wysio-icon-accent');
+}
+
 export function setColorMark(type: MarkType, color: string): Command {
   return (state, dispatch) => {
     if (!toggleMark(type)(state)) return false;
@@ -286,6 +293,9 @@ export function textColor(options: ColorOptions = {}): WysioPlugin {
         textColor: {
           label: editor.t('textColor'),
           icon: icons.textColor,
+          popover: 'textColor',
+          dropdown: true,
+          render: (state, button) => showColor(button.el, palette, activeColor(state, type)),
           run: (ed) =>
             getPopover(
               ed,
@@ -351,6 +361,9 @@ export function highlight(options: ColorOptions = {}): WysioPlugin {
         highlight: {
           label: editor.t('highlight'),
           icon: icons.highlight,
+          popover: 'highlight',
+          dropdown: true,
+          render: (state, button) => showColor(button.el, palette, activeColor(state, type)),
           run: (ed) =>
             getPopover(
               ed,

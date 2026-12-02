@@ -57,6 +57,7 @@ function mountEditor(locale: string, content: Content) {
     upload,
     // The source view is opt-in: add it after the default items.
     toolbar: [...defaultToolbar, '|', 'source'],
+    sticky: true,
     // The demo has no server, so uploads come back as data URLs.
     plugins: [image({ allowDataUrls: true }), markdown()],
     onChange: render,

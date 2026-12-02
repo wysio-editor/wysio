@@ -1,6 +1,7 @@
 /** English UI strings: the default and the fallback for missing keys in other locales. */
 export const defaultMessages = {
   toolbar: 'Formatting',
+  'toolbar.more': 'More',
   editor: 'Rich text editor',
   bold: 'Bold',
   italic: 'Italic',
