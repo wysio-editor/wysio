@@ -4,6 +4,8 @@ import {
   image,
   defineWysioElement,
   version,
+  type Content,
+  type Editor,
   type UploadHandler,
 } from 'wysio';
 import { markdown } from 'wysio/markdown';
@@ -41,26 +43,38 @@ const upload: UploadHandler = (file, { onProgress, signal }) =>
     signal.addEventListener('abort', () => clearInterval(timer));
   });
 
-const editor = createEditor($('#editor'), {
-  content: initial,
-  placeholder: 'Start writing…',
-  upload,
-  // The source view is opt-in: add it after the default items.
-  toolbar: [...defaultToolbar, '|', 'source'],
-  // The demo has no server, so uploads come back as data URLs.
-  plugins: [image({ allowDataUrls: true }), markdown()],
-  onChange: render,
-});
+const placeholders: Record<string, string> = { en: 'Start writing…', nl: 'Begin met schrijven…' };
+
+let editor: Editor;
+
+/** The UI language is fixed per editor, so switching recreates it with the same content. */
+function mountEditor(locale: string, content: Content) {
+  editor?.destroy();
+  editor = createEditor($('#editor'), {
+    content,
+    locale,
+    placeholder: placeholders[locale],
+    upload,
+    // The source view is opt-in: add it after the default items.
+    toolbar: [...defaultToolbar, '|', 'source'],
+    // The demo has no server, so uploads come back as data URLs.
+    plugins: [image({ allowDataUrls: true }), markdown()],
+    onChange: render,
+  });
+  // Exposed for debugging and e2e tests.
+  Object.assign(window, { editor });
+  render();
+}
+
+const localeSelect = $<HTMLSelectElement>('#locale');
+localeSelect.addEventListener('change', () => mountEditor(localeSelect.value, editor.getJSON()));
+mountEditor(localeSelect.value, initial);
 
 function render() {
   $('#html-output').textContent = editor.getHTML();
   $('#markdown-output').textContent = editor.getMarkdown();
   $('#json-output').textContent = JSON.stringify(editor.getJSON(), null, 2);
 }
-render();
-
-// Exposed for debugging and e2e tests.
-Object.assign(window, { editor });
 
 const dark = $<HTMLInputElement>('#dark-mode');
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

@@ -19,6 +19,7 @@ export class Popover {
     this.dom = editor.dom.ownerDocument.createElement('div');
     this.dom.className = 'wysio-popover';
     this.dom.setAttribute('role', 'dialog');
+    if (editor.locale) this.dom.lang = editor.locale;
     this.dom.setAttribute('aria-label', label);
     this.dom.hidden = true;
     this.dom.addEventListener('keydown', (e) => {

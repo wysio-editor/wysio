@@ -1,3 +1,4 @@
+/** English UI strings: the default and the fallback for missing keys in other locales. */
 export const defaultMessages = {
   toolbar: 'Formatting',
   editor: 'Rich text editor',
@@ -25,7 +26,7 @@ export const defaultMessages = {
   'image.altHint':
     'Describe the image for people who cannot see it. Leave empty if it is decorative.',
   'image.upload': 'Upload from computer…',
-  'image.uploading': 'Uploading',
+  'image.uploading': 'Uploading {name}',
   'image.invalid': 'Enter a valid image URL (http or https).',
   'image.align': 'Alignment',
   'image.alignNone': 'None',

@@ -127,7 +127,7 @@ function createPlaceholder(editor: Editor, file: File): { dom: HTMLElement; revo
   const dom = doc.createElement('span');
   dom.className = 'wysio-upload';
   dom.setAttribute('role', 'status');
-  dom.setAttribute('aria-label', `${editor.t('image.uploading')} ${file.name}`);
+  dom.setAttribute('aria-label', editor.t('image.uploading', { name: file.name }));
   dom.style.setProperty('--wysio-progress', '0');
   let url = '';
   if (typeof URL.createObjectURL === 'function') {

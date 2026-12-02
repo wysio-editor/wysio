@@ -62,6 +62,7 @@ function createElementClass(): CustomElementConstructor {
       this.#editor = createEditor(this, {
         content: this.#value ?? this.getAttribute('value') ?? '',
         placeholder: this.getAttribute('placeholder') ?? undefined,
+        locale: this.getAttribute('locale') ?? undefined,
         ariaLabel: this.getAttribute('aria-label') ?? undefined,
         toolbar:
           toolbar === 'false'

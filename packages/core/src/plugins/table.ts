@@ -279,10 +279,7 @@ class TablePopover extends Popover {
   }
 
   private sizeLabel(rows: number, cols: number): string {
-    return this.editor
-      .t('table.cells')
-      .replace('{rows}', String(rows))
-      .replace('{cols}', String(cols));
+    return this.editor.t('table.cells', { rows, cols });
   }
 
   private cell(rows: number, cols: number): HTMLButtonElement | undefined {

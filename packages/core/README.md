@@ -162,6 +162,16 @@ const highlight = definePlugin({
 createEditor(el, { plugins: [highlight], toolbar: ['bold', 'highlight'] });
 ```
 
+### Languages
+
+```ts
+createEditor(el, { locale: 'nl' }); // built in: 'en' (default) and 'nl'; 'nl-BE' etc. also match
+createEditor(el, { locale: { bold: 'Fett', italic: 'Kursiv' } }); // your own strings
+createEditor(el, { locale: 'nl', messages: { bold: 'Dikgedrukt' } }); // override single strings
+```
+
+Missing strings fall back to English. Add more languages with `registerLocale('de', messages)`; the full list of keys is in `defaultMessages` (and `nl` shows a complete translation). The web component takes a `locale` attribute. The language is set when the editor is created.
+
 ### Theming
 
 Override any `--wysio-*` CSS variable. Dark mode: `data-theme="dark"` on the editor or any ancestor.
