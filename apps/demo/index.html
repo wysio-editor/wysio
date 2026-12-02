@@ -6,9 +6,42 @@
     <title>Wysio Editor demo</title>
   </head>
   <body>
-    <main>
+    <header class="bar">
       <h1>Wysio Editor <small id="version"></small></h1>
-      <div id="editor" class="wysio"></div>
+      <label class="toggle"><input type="checkbox" id="dark-mode" /> Dark mode</label>
+    </header>
+    <main>
+      <section>
+        <h2>createEditor()</h2>
+        <div id="editor"></div>
+        <div class="panes">
+          <div>
+            <h3>getHTML()</h3>
+            <pre id="html-output" data-testid="html-output"></pre>
+          </div>
+          <div>
+            <h3>getJSON()</h3>
+            <pre id="json-output" data-testid="json-output"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>&lt;wysio-editor&gt; in a form</h2>
+        <form id="form">
+          <wysio-editor
+            name="body"
+            placeholder="Write something…"
+            toolbar="bold italic underline | bulletList orderedList | link | undo redo"
+            value="<p>This is the <em>web component</em>. Submit the form to see its value.</p>"
+          ></wysio-editor>
+          <div class="form-actions">
+            <button type="submit">Submit</button>
+            <button type="reset">Reset</button>
+          </div>
+        </form>
+        <pre id="form-output" data-testid="form-output"></pre>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
