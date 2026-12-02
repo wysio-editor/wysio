@@ -49,6 +49,8 @@ export class Toolbar {
     this.dom = doc.createElement('div');
     this.dom.className = 'wysio-toolbar';
     this.dom.setAttribute('role', 'toolbar');
+    // UI language, so screen readers pronounce the labels correctly on any page.
+    if (editor.locale) this.dom.lang = editor.locale;
     this.dom.setAttribute('aria-label', editor.t('toolbar'));
     this.dom.setAttribute('aria-controls', editor.view.dom.id);
 

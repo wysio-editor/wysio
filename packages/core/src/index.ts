@@ -19,6 +19,8 @@ export {
 } from './plugin';
 export type { Content, JSONContent } from './content';
 export { defaultMessages, type MessageKey, type Messages } from './messages';
+export { availableLocales, registerLocale } from './i18n';
+export { nl } from './locales/nl';
 export { sanitizeImageUrl, sanitizeUrl } from './url';
 export { formatHTML } from './format-html';
 export { isMarkActive, findAncestor, getMarkRange, toggleList, toggleWrap } from './commands';

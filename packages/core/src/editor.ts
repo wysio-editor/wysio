@@ -13,6 +13,7 @@ import {
   type JSONContent,
 } from './content';
 import { Emitter } from './emitter';
+import { findLocale, interpolate } from './i18n';
 import { defaultMessages, type Messages } from './messages';
 import type { ContentFormatHandler, PluginContext, ToolbarItem, WysioPlugin } from './plugin';
 import { defaultPlugins } from './plugins';
@@ -74,7 +75,12 @@ export interface EditorOptions {
   editable?: boolean;
   /** Accessible name of the editing area. */
   ariaLabel?: string;
-  /** Overrides for UI strings (i18n). */
+  /**
+   * UI language: a code such as `nl` or `nl-BE` (built in: `en`, `nl`; add more with
+   * `registerLocale`), or a messages object. Missing strings fall back to English.
+   */
+  locale?: string | Messages;
+  /** Overrides for individual UI strings, applied on top of `locale`. */
   messages?: Messages;
   onChange?: (editor: Editor) => void;
   /**
@@ -118,6 +124,9 @@ export class Editor {
   private readonly toolbar: Toolbar | null = null;
   private readonly textarea: HTMLTextAreaElement | null = null;
   private readonly plugins: readonly WysioPlugin[];
+  private readonly messages: Messages;
+  /** Resolved UI language code (e.g. `nl`), or `null` for a custom messages object. */
+  readonly locale: string | null;
   private readonly formats = new Map<string, ContentFormatHandler>();
   private editable: boolean;
   private currentMode: EditorMode = 'wysiwyg';
@@ -128,6 +137,9 @@ export class Editor {
       typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
     if (!element) throw new Error(`[wysio] Element not found: ${String(target)}`);
     this.options = options;
+    const { locale, messages } = resolveMessages(options.locale);
+    this.locale = locale;
+    this.messages = { ...defaultMessages, ...messages, ...options.messages };
     this.editable = options.editable ?? true;
     this.plugins = resolvePlugins(options);
     this.schema = buildSchema(this.plugins);
@@ -261,8 +273,9 @@ export class Editor {
   }
 
   /** Translated UI string. */
-  t(key: string): string {
-    return this.options.messages?.[key] ?? (defaultMessages as Record<string, string>)[key] ?? key;
+  /** Translated UI string, with `{name}` placeholders filled from `params`. */
+  t(key: string, params?: Record<string, string | number>): string {
+    return interpolate(this.messages[key] ?? key, params);
   }
 
   /** Sanitised HTML. Contains only elements and attributes the schema allows. Empty string when empty. */
@@ -398,6 +411,22 @@ export class Editor {
       this.dom.innerHTML = html;
     }
   }
+}
+
+function resolveMessages(locale: EditorOptions['locale']): {
+  locale: string | null;
+  messages: Messages;
+} {
+  if (locale == null) return { locale: 'en', messages: {} };
+  if (typeof locale !== 'string') return { locale: null, messages: locale };
+  const found = findLocale(locale);
+  if (!found) {
+    console.warn(
+      `[wysio] Unknown locale "${locale}", using English. Add it with registerLocale().`,
+    );
+    return { locale: 'en', messages: {} };
+  }
+  return { locale: found.code, messages: found.messages };
 }
 
 /** Built-ins minus `removePlugins`, with same-name plugins from `plugins` replacing built-ins. */
