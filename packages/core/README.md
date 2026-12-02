@@ -77,6 +77,12 @@ The `table` toolbar item opens a size picker (up to 10 × 10, optional header ro
 
 Output is plain `<table><tbody><tr><th|td>`; `colspan`/`rowspan` from pasted content are kept (integers 1–50), all styling attributes are dropped. Merging cells and resizing columns are not part of the free editor.
 
+### Paste
+
+Pasted HTML (Word, Google Docs, Outlook, web pages) is cleaned before the schema parses it: comments, Office markup, scripts, styles, form controls, `style`/`class`/`id` and empty paragraphs are removed, `span`/`font` are unwrapped, and bold/italic/underline/strike written as inline styles (Google Docs) become tags. Word list paragraphs become flat `<ul>`/`<ol>` lists. Headings, lists, links, tables and images (when the image plugin is enabled) are kept. The aim is clean output, not a faithful copy of the source formatting.
+
+Paste as plain text with Ctrl/Cmd+Shift+V. Use `removePlugins: ['paste']` to skip the cleaner (the schema still sanitises), or `cleanPastedHTML(html)` to run it yourself.
+
 ### Choosing plugins
 
 ```ts

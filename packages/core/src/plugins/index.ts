@@ -6,6 +6,7 @@ import { image } from './image';
 import { link } from './link';
 import { lists } from './lists';
 import { bold, code, italic, strike, underline } from './marks';
+import { paste } from './paste';
 import { placeholder } from './placeholder';
 import { table } from './table';
 
@@ -22,6 +23,7 @@ export {
   italic,
   link,
   lists,
+  paste,
   placeholder,
   strike,
   table,
@@ -42,6 +44,7 @@ export {
   type UploadResult,
 } from './image';
 export { createTable, insertTable, MAX_TABLE_SIZE, openTableMenu, toggleHeaderRow } from './table';
+export { cleanPastedHTML } from './paste';
 export { openLinkDialog, removeLink, setLink, type LinkAttrs } from './link';
 
 /**
@@ -63,6 +66,7 @@ export const defaultPlugins = [
   underline,
   strike,
   code,
+  paste,
   history,
   placeholder,
 ];
