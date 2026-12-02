@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": { "wysio": ["../../packages/core/src/index.ts"] }
+  },
+  "include": ["src", "vite.config.ts", "../../packages/core/src/env.d.ts"]
+}

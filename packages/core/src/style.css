@@ -1,0 +1,31 @@
+/* Wysio Editor theme. Override any --wysio-* variable to customise. */
+.wysio {
+  --wysio-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --wysio-font-size: 1rem;
+  --wysio-line-height: 1.6;
+  --wysio-radius: 6px;
+  --wysio-bg: #ffffff;
+  --wysio-fg: #1f2328;
+  --wysio-muted: #6e7781;
+  --wysio-border: #d0d7de;
+  --wysio-accent: #2563eb;
+  --wysio-toolbar-bg: #f6f8fa;
+
+  font-family: var(--wysio-font-family);
+  font-size: var(--wysio-font-size);
+  line-height: var(--wysio-line-height);
+  color: var(--wysio-fg);
+  background: var(--wysio-bg);
+  border: 1px solid var(--wysio-border);
+  border-radius: var(--wysio-radius);
+}
+
+.wysio[data-theme='dark'],
+[data-theme='dark'] .wysio {
+  --wysio-bg: #0d1117;
+  --wysio-fg: #e6edf3;
+  --wysio-muted: #8b949e;
+  --wysio-border: #30363d;
+  --wysio-accent: #4493f8;
+  --wysio-toolbar-bg: #161b22;
+}
