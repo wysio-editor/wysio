@@ -3,7 +3,10 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["vite/client"],
-    "paths": { "wysio": ["../../packages/core/src/index.ts"] }
+    "paths": {
+      "wysio": ["../../packages/core/src/index.ts"],
+      "wysio/markdown": ["../../packages/core/src/markdown/index.ts"]
+    }
   },
   "include": ["src", "vite.config.ts", "../../packages/core/src/env.d.ts"]
 }

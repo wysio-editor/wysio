@@ -40,18 +40,24 @@ export function serializeHTML(schema: Schema, node: PMNode, doc?: Document): str
 }
 
 /**
- * Loads a JSON document. It is passed through the HTML serializer and parser, so JSON
- * input is held to exactly the same rules as HTML input (e.g. unsafe link URLs are dropped).
+ * Passes a document through the HTML serializer and parser, so content that did not
+ * come from HTML (JSON, Markdown) is held to exactly the same rules as HTML input
+ * (e.g. unsafe link URLs are dropped).
  */
-export function parseJSON(schema: Schema, json: JSONContent, doc?: Document): PMNode {
-  const node = PMNode.fromJSON(schema, json);
-  node.check();
+export function normalizeDoc(schema: Schema, node: PMNode, doc?: Document): PMNode {
   const d = getDocument(doc);
   const container = d.createElement('div');
   container.appendChild(
     DOMSerializer.fromSchema(schema).serializeFragment(node.content, { document: d }),
   );
   return DOMParser.fromSchema(schema).parse(container);
+}
+
+/** Loads a JSON document, sanitised like HTML input. */
+export function parseJSON(schema: Schema, json: JSONContent, doc?: Document): PMNode {
+  const node = PMNode.fromJSON(schema, json);
+  node.check();
+  return normalizeDoc(schema, node, doc);
 }
 
 export function createDoc(schema: Schema, content: Content, doc?: Document): PMNode {

@@ -24,7 +24,9 @@ const dependencies = Object.keys(
 );
 
 export default defineConfig(({ mode }) => {
-  const iife = mode === 'iife';
+  // Modes: default = ESM, `iife` = CDN bundle, `iife-full` = CDN bundle with Markdown.
+  const iife = mode === 'iife' || mode === 'iife-full';
+  const full = mode === 'iife-full';
   return {
     plugins: iife ? [] : [emitStylesheet()],
     define: { __WYSIO_VERSION__: JSON.stringify(pkg.version) },
@@ -34,11 +36,16 @@ export default defineConfig(({ mode }) => {
       sourcemap: true,
       target: 'es2022',
       lib: {
-        entry: src(iife ? 'cdn.ts' : 'index.ts'),
+        // ESM: the core plus opt-in entries (wysio/markdown), so apps only load what
+        // they import. The IIFE (CDN) bundles everything, Markdown included.
+        entry: iife
+          ? src(full ? 'cdn-full.ts' : 'cdn.ts')
+          : { wysio: src('index.ts'), markdown: src('markdown/index.ts') },
         name: 'Wysio',
-        // ESM keeps ProseMirror external so apps dedupe it; the IIFE (CDN) bundles everything.
+        // ESM keeps dependencies external so apps dedupe them.
         formats: iife ? ['iife'] : ['es'],
-        fileName: () => (iife ? 'wysio.iife.js' : 'wysio.js'),
+        fileName: (_format, entry) =>
+          iife ? (full ? 'wysio.full.iife.js' : 'wysio.iife.js') : `${entry}.js`,
       },
       rollupOptions: {
         external: iife ? [] : (id) => dependencies.some((d) => id === d || id.startsWith(`${d}/`)),

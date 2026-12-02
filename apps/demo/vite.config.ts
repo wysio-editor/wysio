@@ -11,6 +11,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^wysio\/style\.css$/, replacement: core('style.css') },
+      { find: /^wysio\/markdown$/, replacement: core('markdown/index.ts') },
       { find: /^wysio$/, replacement: core('index.ts') },
     ],
   },
