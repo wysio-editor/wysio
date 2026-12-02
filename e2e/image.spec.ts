@@ -21,8 +21,11 @@ test('inserts an image by URL with alt text', async ({ page }) => {
   await expect(dialog.getByLabel('Image URL')).toBeFocused();
   await dialog.getByLabel('Image URL').fill('example.com/cat.png');
   await dialog.getByLabel('Alternative text').fill('A cat');
+  await dialog.getByLabel('Alignment').selectOption('center');
   await dialog.getByRole('button', { name: 'Apply' }).click();
-  await expect(html(page)).toHaveText('<p><img src="https://example.com/cat.png" alt="A cat"></p>');
+  await expect(html(page)).toHaveText(
+    '<p><img src="https://example.com/cat.png" alt="A cat" class="wysio-image-center"></p>',
+  );
 });
 
 test('uploads an image through the upload adapter', async ({ page }) => {

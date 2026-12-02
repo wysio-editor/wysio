@@ -387,3 +387,24 @@ wysio-editor {
 .wysio-upload-row[hidden] {
   display: none;
 }
+
+.wysio-content img.wysio-image-left {
+  float: left;
+  margin: 0.25em 1em 0.5em 0;
+}
+
+.wysio-content img.wysio-image-right {
+  float: right;
+  margin: 0.25em 0 0.5em 1em;
+}
+
+.wysio-content img.wysio-image-center {
+  display: block;
+  margin: 0.5em auto;
+}
+
+.wysio-content::after {
+  content: '';
+  display: table;
+  clear: both;
+}

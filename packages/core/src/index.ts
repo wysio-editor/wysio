@@ -2,6 +2,7 @@ export {
   createEditor,
   defaultToolbar,
   Editor,
+  type EditorErrorInfo,
   type EditorEvents,
   type EditorOptions,
 } from './editor';

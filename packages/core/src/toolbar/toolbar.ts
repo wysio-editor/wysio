@@ -43,6 +43,7 @@ export class Toolbar {
     private editor: Editor,
     names: readonly string[],
     registry: ReadonlyMap<string, ToolbarItem>,
+    { warnUnknown = true } = {},
   ) {
     const doc = editor.dom.ownerDocument;
     this.dom = doc.createElement('div');
@@ -65,7 +66,7 @@ export class Toolbar {
       }
       const item = registry.get(name);
       if (!item) {
-        console.warn(`[wysio] Unknown toolbar item "${name}".`);
+        if (warnUnknown) console.warn(`[wysio] Unknown toolbar item "${name}".`);
         continue;
       }
       const control =

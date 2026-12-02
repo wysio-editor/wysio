@@ -27,12 +27,17 @@ export {
 };
 export {
   DEFAULT_IMAGE_TYPES,
+  IMAGE_ALIGNMENTS,
   insertImage,
   openImageDialog,
+  removeImage,
   uploadImages,
+  type ImageAlign,
   type ImageAttrs,
+  type ImageOptions,
   type UploadContext,
-  type UploadImageHandler,
+  type UploadHandler,
+  type UploadResult,
 } from './image';
 export { openLinkDialog, removeLink, setLink, type LinkAttrs } from './link';
 
@@ -47,7 +52,7 @@ export const defaultPlugins = [
   lists,
   horizontalRule,
   hardBreak,
-  image,
+  image(),
   link,
   bold,
   italic,

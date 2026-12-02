@@ -1,4 +1,4 @@
-import { createEditor, defineWysioElement, version, type UploadImageHandler } from 'wysio';
+import { createEditor, image, defineWysioElement, version, type UploadHandler } from 'wysio';
 import 'wysio/style.css';
 import './demo.css';
 
@@ -17,7 +17,7 @@ const initial = `<h2>Welcome to Wysio</h2>
 <p>Images: paste, drop or use the toolbar button (uploads are simulated in this demo).</p>`;
 
 /** Demo upload adapter: no server, so it returns a data URL after a fake delay. */
-const uploadImage: UploadImageHandler = (file, { onProgress, signal }) =>
+const upload: UploadHandler = (file, { onProgress, signal }) =>
   new Promise((resolve, reject) => {
     let step = 0;
     const timer = setInterval(() => {
@@ -26,7 +26,7 @@ const uploadImage: UploadImageHandler = (file, { onProgress, signal }) =>
       clearInterval(timer);
       const reader = new FileReader();
       reader.onload = () =>
-        resolve({ src: String(reader.result), alt: file.name.replace(/\.\w+$/, '') });
+        resolve({ url: String(reader.result), alt: file.name.replace(/\.\w+$/, '') });
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(file);
     }, 150);
@@ -36,7 +36,9 @@ const uploadImage: UploadImageHandler = (file, { onProgress, signal }) =>
 const editor = createEditor($('#editor'), {
   content: initial,
   placeholder: 'Start writing…',
-  uploadImage,
+  upload,
+  // The demo has no server, so uploads come back as data URLs.
+  plugins: [image({ allowDataUrls: true })],
   onChange: render,
 });
 
