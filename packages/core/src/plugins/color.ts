@@ -1,6 +1,6 @@
 import { toggleMark } from 'prosemirror-commands';
 import type { MarkType } from 'prosemirror-model';
-import type { Command, EditorState } from 'prosemirror-state';
+import { Plugin, type Command, type EditorState } from 'prosemirror-state';
 import type { Editor } from '../editor';
 import { icons } from '../icons';
 import { definePlugin, type WysioPlugin } from '../plugin';
@@ -98,14 +98,70 @@ function createPalette(colors: readonly PaletteColor[]) {
  * editor itself). The default palettes are already in `wysio/style.css`.
  */
 export function paletteCSS(kind: 'text' | 'highlight', colors: readonly PaletteColor[]): string {
-  const palette = createPalette(colors);
-  return palette.colors
-    .map((c) =>
-      kind === 'text'
-        ? `.wysio-color-${c.name} { color: ${c.value}; }`
-        : `.wysio-highlight-${c.name} { background-color: ${c.value}; }`,
-    )
-    .join('\n');
+  return paletteRules(kind, createPalette(colors)).join('\n');
+}
+
+function paletteRules(kind: 'text' | 'highlight', palette: Palette): string[] {
+  return palette.colors.map((c) =>
+    kind === 'text'
+      ? `.wysio-color-${c.name} { color: ${c.value}; }`
+      : `.wysio-highlight-${c.name} { background-color: ${c.value}; }`,
+  );
+}
+
+interface PaletteSheet {
+  rules: Set<string>;
+  insert: (rule: string) => void;
+}
+
+const paletteSheets = new WeakMap<Document, PaletteSheet>();
+
+/**
+ * Adds CSS rules for a custom palette to the document, once per rule. Uses a
+ * constructed stylesheet where supported, which a strict Content Security Policy
+ * allows (unlike an inline <style>, the fallback for older browsers).
+ */
+function installPaletteRules(doc: Document, rules: readonly string[]): void {
+  let sheet = paletteSheets.get(doc);
+  if (!sheet) {
+    const Sheet = doc.defaultView?.CSSStyleSheet;
+    let insert: (rule: string) => void;
+    if (Sheet && Array.isArray(doc.adoptedStyleSheets)) {
+      const css = new Sheet();
+      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, css];
+      insert = (rule) => css.insertRule(rule, css.cssRules.length);
+    } else {
+      const style = doc.createElement('style');
+      style.dataset.wysioPalette = '';
+      doc.head.append(style);
+      insert = (rule) => style.append(`${rule}\n`);
+    }
+    sheet = { rules: new Set(), insert };
+    paletteSheets.set(doc, sheet);
+  }
+  for (const rule of rules) {
+    if (sheet.rules.has(rule)) continue;
+    sheet.rules.add(rule);
+    sheet.insert(rule);
+  }
+}
+
+/**
+ * Custom palettes need their CSS in the page; the default ones are in `wysio/style.css`.
+ * Note that the rules are global: two editors that give the same name different
+ * values share one of them.
+ */
+function paletteStyles(kind: 'text' | 'highlight', palette: Palette, custom: boolean): Plugin[] {
+  if (!custom) return [];
+  const rules = paletteRules(kind, palette);
+  return [
+    new Plugin({
+      view: (view) => {
+        installPaletteRules(view.dom.ownerDocument, rules);
+        return {};
+      },
+    }),
+  ];
 }
 
 type Palette = ReturnType<typeof createPalette>;
@@ -260,6 +316,7 @@ export function textColor(options: ColorOptions = {}): WysioPlugin {
   const palette = createPalette(options.colors ?? DEFAULT_TEXT_COLORS);
   return definePlugin({
     name: 'textColor',
+    prosemirrorPlugins: () => paletteStyles('text', palette, options.colors !== undefined),
     schema: {
       marks: {
         text_color: {
@@ -324,6 +381,7 @@ export function highlight(options: ColorOptions = {}): WysioPlugin {
   const fallback = palette.colors[0]?.name;
   return definePlugin({
     name: 'highlight',
+    prosemirrorPlugins: () => paletteStyles('highlight', palette, options.colors !== undefined),
     schema: {
       marks: {
         highlight: {

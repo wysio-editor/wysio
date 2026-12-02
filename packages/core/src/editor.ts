@@ -16,7 +16,7 @@ import { Emitter } from './emitter';
 import { findLocale, interpolate } from './i18n';
 import { defaultMessages, type Messages } from './messages';
 import type { ContentFormatHandler, PluginContext, ToolbarItem, WysioPlugin } from './plugin';
-import { defaultPlugins } from './plugins';
+import { defaultPlugins, highlight, textColor, type PaletteColor } from './plugins';
 import type { UploadHandler } from './plugins/image';
 import { resolvePluginNames } from './registry';
 import { buildSchema } from './schema';
@@ -80,6 +80,15 @@ export interface EditorOptions {
   plugins?: readonly (WysioPlugin | string)[];
   /** Names of built-in plugins to leave out, e.g. `['image', 'horizontalRule']`. */
   removePlugins?: readonly string[];
+  /**
+   * Text colour palette, replacing the default 8 colours (same as
+   * `textColor({ colors })`, but possible in JSON options). The editor adds the
+   * CSS for these colours to the page; pages that display the content need
+   * `paletteCSS('text', colors)`.
+   */
+  textColors?: readonly PaletteColor[];
+  /** Highlight palette, replacing the default 8 colours. See `textColors`. */
+  highlightColors?: readonly PaletteColor[];
   placeholder?: string;
   editable?: boolean;
   /** Accessible name of the editing area. */
@@ -498,11 +507,23 @@ function resolvePlugins(options: EditorOptions): WysioPlugin[] {
   const extra = resolvePluginNames(options.plugins ?? []);
   const plugins = defaultPlugins
     .filter((p) => !removed.has(p.name))
+    .map((p) => configureBuiltIn(p, options))
     .map((builtIn) => {
       const index = extra.findIndex((p) => p.name === builtIn.name);
       return index === -1 ? builtIn : extra.splice(index, 1)[0]!;
     });
   return [...plugins, ...extra];
+}
+
+/** Built-ins with options that can be set in the editor options (and so in JSON). */
+function configureBuiltIn(plugin: WysioPlugin, options: EditorOptions): WysioPlugin {
+  if (plugin.name === 'textColor' && options.textColors) {
+    return textColor({ colors: options.textColors });
+  }
+  if (plugin.name === 'highlight' && options.highlightColors) {
+    return highlight({ colors: options.highlightColors });
+  }
+  return plugin;
 }
 
 export function createEditor(target: HTMLElement | string, options?: EditorOptions): Editor {

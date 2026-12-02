@@ -159,6 +159,84 @@ describe('text color and highlight', () => {
     );
   });
 
+  describe('palettes from editor options', () => {
+    /** Palette CSS the editor added to the document (constructed sheet or <style> fallback). */
+    const paletteRules = () =>
+      [
+        ...(document.adoptedStyleSheets ?? []).flatMap((s) =>
+          [...s.cssRules].map((r) => r.cssText),
+        ),
+        ...[...document.querySelectorAll('style[data-wysio-palette]')].map(
+          (s) => s.textContent ?? '',
+        ),
+      ].join('\n');
+
+    it('replaces the default palettes', () => {
+      const options = {
+        textColors: [{ name: 'ink', value: '#123' }],
+        highlightColors: [{ name: 'glow', value: '#ffeeaa', label: 'Glow' }],
+      };
+      expect(
+        html(
+          '<p><span style="color: #112233">a</span><span class="wysio-color-red">b</span></p>',
+          options,
+        ),
+      ).toBe('<p><span class="wysio-color-ink">a</span>b</p>');
+      expect(html('<p><mark>a</mark></p>', options)).toBe(
+        '<p><mark class="wysio-highlight-glow">a</mark></p>',
+      );
+
+      const { el } = mount({ ...options, content: '<p>x</p>' });
+      item(el, 'highlight').click();
+      const swatches = el.querySelectorAll('[aria-label=Highlight] .wysio-swatch');
+      expect([...swatches].map((s) => s.getAttribute('aria-label'))).toEqual(['Glow']);
+    });
+
+    it('lets an explicit plugin win over the option', () => {
+      expect(
+        html(
+          '<p><span class="wysio-color-ink">a</span><span class="wysio-color-own">b</span></p>',
+          {
+            textColors: [{ name: 'ink', value: '#123' }],
+            plugins: [textColor({ colors: [{ name: 'own', value: '#456' }] })],
+          },
+        ),
+      ).toBe('<p>a<span class="wysio-color-own">b</span></p>');
+    });
+
+    it('is ignored when the plugin is removed', () => {
+      expect(
+        html('<p><span class="wysio-color-ink">a</span></p>', {
+          textColors: [{ name: 'ink', value: '#123' }],
+          removePlugins: ['textColor'],
+        }),
+      ).toBe('<p>a</p>');
+    });
+
+    it('adds CSS for custom palettes once per document', () => {
+      mount({ textColors: [{ name: 'sea', value: '#0a7' }] });
+      mount({ textColors: [{ name: 'sea', value: '#0a7' }] });
+      mount({ highlightColors: [{ name: 'sand', value: '#f4e4c1' }] });
+
+      const css = paletteRules();
+      expect(css.match(/wysio-color-sea/g)).toHaveLength(1);
+      expect(css).toMatch(/\.wysio-color-sea\s*\{\s*color:\s*(#00aa77|rgb\(0, 170, 119\))/);
+      expect(css).toMatch(/\.wysio-highlight-sand\s*\{\s*background-color:/);
+    });
+
+    it('adds no CSS for the default palettes', () => {
+      const before = paletteRules();
+      mount();
+      expect(paletteRules()).toBe(before);
+    });
+
+    it('rejects invalid colours', () => {
+      expect(() => mount({ textColors: [{ name: 'x', value: 'url(evil)' }] })).toThrow(
+        /Invalid palette/,
+      );
+    });
+  });
+
   it('applies and removes colours through the picker', () => {
     const { el, editor } = mount({ content: '<p>text</p>' });
     selectAll(editor);
