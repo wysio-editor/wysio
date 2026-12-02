@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: true,
       target: 'es2022',
       lib: {
-        entry: src('index.ts'),
+        entry: src(iife ? 'cdn.ts' : 'index.ts'),
         name: 'Wysio',
         // ESM keeps ProseMirror external so apps dedupe it; the IIFE (CDN) bundles everything.
         formats: iife ? ['iife'] : ['es'],
@@ -48,6 +48,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: true,
       include: ['test/**/*.test.ts'],
+      setupFiles: ['test/setup.ts'],
     },
   };
 });

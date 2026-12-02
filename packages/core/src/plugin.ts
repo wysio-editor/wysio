@@ -1,0 +1,63 @@
+import type { InputRule } from 'prosemirror-inputrules';
+import type { MarkSpec, NodeSpec, Schema } from 'prosemirror-model';
+import type { Command, EditorState, Plugin } from 'prosemirror-state';
+import type { Editor } from './editor';
+
+export interface PluginContext {
+  schema: Schema;
+  editor: Editor;
+}
+
+interface ToolbarItemBase {
+  /** Accessible label (already translated). */
+  label: string;
+  /** Whether the item can be used in the current state. Defaults to the command's dry run. */
+  isEnabled?: (state: EditorState, editor: Editor) => boolean;
+}
+
+export interface ToolbarButton extends ToolbarItemBase {
+  type?: 'button';
+  /** Trusted HTML (usually an inline SVG). */
+  icon: string;
+  /** Keyboard shortcut in ProseMirror notation, shown in the tooltip, e.g. `Mod-b`. */
+  shortcut?: string;
+  /** ProseMirror command to run. Focus returns to the editor afterwards. */
+  command?: Command;
+  /** Custom action, for items that open UI (e.g. the link dialog). */
+  run?: (editor: Editor) => void;
+  /** When given, the button is a toggle and reflects this state through `aria-pressed`. */
+  isActive?: (state: EditorState) => boolean;
+}
+
+export interface ToolbarSelect extends ToolbarItemBase {
+  type: 'select';
+  options: { value: string; label: string }[];
+  /** Current value, or `''` when the selection does not match any option. */
+  getValue: (state: EditorState) => string;
+  onSelect: (editor: Editor, value: string) => void;
+}
+
+export type ToolbarItem = ToolbarButton | ToolbarSelect;
+
+export interface WysioPlugin {
+  /** Unique name. */
+  name: string;
+  /** Nodes and marks this plugin adds to the schema. Order matters (see ProseMirror docs). */
+  schema?: {
+    nodes?: Record<string, NodeSpec>;
+    marks?: Record<string, MarkSpec>;
+  };
+  /** Toolbar items, keyed by the name used in the `toolbar` option. */
+  toolbarItems?: (ctx: PluginContext) => Record<string, ToolbarItem>;
+  /** Key bindings, in ProseMirror notation (`Mod-b`, `Shift-Enter`). */
+  keymap?: (ctx: PluginContext) => Record<string, Command>;
+  /** Markdown-style input rules. */
+  inputRules?: (ctx: PluginContext) => InputRule[];
+  /** Any other ProseMirror plugins. */
+  prosemirrorPlugins?: (ctx: PluginContext) => Plugin[];
+}
+
+/** Identity helper that gives plugin definitions full type checking. */
+export function definePlugin(plugin: WysioPlugin): WysioPlugin {
+  return plugin;
+}

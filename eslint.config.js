@@ -16,6 +16,8 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // Deliberate with noUncheckedIndexedAccess (e.g. schema.nodes.paragraph!).
+      '@typescript-eslint/no-non-null-assertion': 'off',
     },
   },
   {

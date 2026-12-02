@@ -1,0 +1,33 @@
+export const defaultMessages = {
+  toolbar: 'Formatting',
+  editor: 'Rich text editor',
+  bold: 'Bold',
+  italic: 'Italic',
+  underline: 'Underline',
+  strike: 'Strikethrough',
+  code: 'Inline code',
+  heading: 'Text style',
+  paragraph: 'Paragraph',
+  heading1: 'Heading 1',
+  heading2: 'Heading 2',
+  heading3: 'Heading 3',
+  heading4: 'Heading 4',
+  bulletList: 'Bulleted list',
+  orderedList: 'Numbered list',
+  blockquote: 'Quote',
+  horizontalRule: 'Horizontal line',
+  link: 'Link',
+  unlink: 'Remove link',
+  undo: 'Undo',
+  redo: 'Redo',
+  'link.dialog': 'Edit link',
+  'link.url': 'URL',
+  'link.newTab': 'Open in new tab',
+  'link.apply': 'Apply',
+  'link.remove': 'Remove',
+  'link.cancel': 'Cancel',
+  'link.invalid': 'Enter a valid URL (http, https, mailto or tel).',
+};
+
+export type MessageKey = keyof typeof defaultMessages;
+export type Messages = Partial<Record<MessageKey, string>> & Record<string, string>;
