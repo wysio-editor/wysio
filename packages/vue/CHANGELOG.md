@@ -1,5 +1,15 @@
 # @wysio/vue
 
+## 0.1.0-alpha.1
+
+### Patch Changes
+
+- fada46f: Docs: the `wysio` README lists every built-in toolbar item (alignment, colour, clear formatting and table items were missing) and the default toolbar. The `@wysio/vue` README links to the `wysio` README on npm instead of a monorepo path.
+- Updated dependencies [729cf30]
+- Updated dependencies [fada46f]
+- Updated dependencies [b54c323]
+  - wysio@0.2.0-alpha.4
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes
