@@ -180,7 +180,26 @@ createEditor(el, {
 
 ### Toolbar items
 
-`heading`, `bold`, `italic`, `underline`, `strike`, `code`, `bulletList`, `orderedList`, `blockquote`, `horizontalRule`, `table`, `link`, `unlink`, `image`, `source` (not in the default toolbar), `undo`, `redo`, and `|` as separator. `toolbar: false` hides the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
+All built-in items, by plugin (`|` is a separator; `toolbar: false` hides the toolbar):
+
+| Plugin                         | Items                                                                                                                                                                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `heading`                      | `heading` (paragraph / heading 1–4 menu)                                                                                                                                                                                      |
+| marks                          | `bold`, `italic`, `underline`, `strike`, `code`                                                                                                                                                                               |
+| `textColor`, `highlight`       | `textColor`, `highlight` (palette pickers)                                                                                                                                                                                    |
+| `clearFormatting`              | `clearFormatting`                                                                                                                                                                                                             |
+| `alignment`                    | `align` (menu), `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`                                                                                                                                                      |
+| `lists`                        | `bulletList`, `orderedList`                                                                                                                                                                                                   |
+| `blockquote`, `horizontalRule` | `blockquote`, `horizontalRule`                                                                                                                                                                                                |
+| `table`                        | `table` (size picker, or the table menu inside a table), `tableAddRowBefore`, `tableAddRowAfter`, `tableAddColumnBefore`, `tableAddColumnAfter`, `tableDeleteRow`, `tableDeleteColumn`, `tableToggleHeaderRow`, `tableDelete` |
+| `link`                         | `link`, `unlink`                                                                                                                                                                                                              |
+| `image`                        | `image`                                                                                                                                                                                                                       |
+| `source`                       | `source` (not in the default toolbar)                                                                                                                                                                                         |
+| `history`                      | `undo`, `redo`                                                                                                                                                                                                                |
+
+The default toolbar, exported as `defaultToolbar`: heading | bold, italic, underline, strike, code | textColor, highlight, clearFormatting | align, bulletList, orderedList, blockquote, horizontalRule, table | link, image | undo, redo.
+
+An unknown name in a `toolbar` option logs a warning and is skipped. Items of a plugin removed with `removePlugins` disappear from the toolbar. Alt+F10 moves focus to the toolbar; Escape returns to the text.
 
 On narrow screens, items that don't fit move into a **More** menu (`toolbarMode: 'wrap'` wraps them onto more rows instead). `sticky: true` keeps the toolbar visible while scrolling long content; a number offsets it, e.g. `sticky: 64` below a 64px fixed header.
 
