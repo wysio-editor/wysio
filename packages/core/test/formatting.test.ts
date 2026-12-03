@@ -8,6 +8,7 @@ import {
   textColor,
   type EditorOptions,
 } from '../src';
+import { DEFAULT_HIGHLIGHT_COLORS, highlightTextColor } from '../src/plugins/color';
 import { mount, roundTrip } from './helpers';
 
 type TestEditor = ReturnType<typeof mount>['editor'];
@@ -157,6 +158,28 @@ describe('text color and highlight', () => {
     expect(paletteCSS('text', [{ name: 'brand', value: '#123' }])).toBe(
       '.wysio-color-brand { color: #112233; }',
     );
+  });
+
+  it('adds dark-theme rules for palette colours with a dark value', () => {
+    expect(paletteCSS('text', [{ name: 'brand', value: '#123', dark: '#9cf' }])).toBe(
+      [
+        '.wysio-color-brand { color: #112233; }',
+        "[data-theme='dark'] .wysio-color-brand { color: #99ccff; }",
+        "@media (prefers-color-scheme: dark) { [data-theme='auto'] .wysio-color-brand { color: #99ccff; } }",
+      ].join('\n'),
+    );
+    expect(() => textColor({ colors: [{ name: 'brand', value: '#123', dark: 'red' }] })).toThrow(
+      /Invalid palette/,
+    );
+  });
+
+  it('gives highlights a readable text colour for their background', () => {
+    expect(paletteCSS('highlight', [{ name: 'sun', value: '#fff3bf' }])).toBe(
+      '.wysio-highlight-sun { background-color: #fff3bf; --wysio-highlight-fg: #1f2328; }',
+    );
+    expect(highlightTextColor('#1c3d5a')).toBe('#ffffff');
+    for (const { value } of DEFAULT_HIGHLIGHT_COLORS)
+      expect(highlightTextColor(value)).toBe('#1f2328');
   });
 
   describe('palettes from editor options', () => {

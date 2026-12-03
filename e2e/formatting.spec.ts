@@ -146,3 +146,46 @@ test('keeps list markers under a CSS reset like Tailwind preflight', async ({ pa
     await expect(root.locator('> ol > li > ul')).toHaveCSS('list-style-type', 'circle');
   }
 });
+
+test('data-theme="auto" follows the OS colour scheme, also for palette colours', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() =>
+    (window as unknown as { editor: { setContent(c: string, o: object): void } }).editor.setContent(
+      '<p><span class="wysio-color-red">r</span><mark class="wysio-highlight-yellow">h</mark></p>',
+      { emitChange: true },
+    ),
+  );
+  const editor = page.locator('#editor .wysio-content');
+  const prose = page.getByTestId('prose-output');
+  const cssVar = (name: string) =>
+    editor.evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), name);
+
+  // auto + dark OS: the dark values, in the editor and in .wysio-prose.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'auto'));
+  expect(await cssVar('--wysio-bg')).toBe('#0d1117');
+  await expect(prose).toHaveCSS('--wysio-border', '#30363d');
+  await expect(prose.locator('.wysio-color-red')).toHaveCSS('color', 'rgb(255, 107, 107)');
+  // Highlights keep dark text on their light background, whatever the theme.
+  await expect(prose.locator('mark')).toHaveCSS('color', 'rgb(31, 35, 40)');
+  await expect(editor.locator('mark')).toHaveCSS('color', 'rgb(31, 35, 40)');
+
+  // auto + light OS: the light values.
+  await page.emulateMedia({ colorScheme: 'light' });
+  expect(await cssVar('--wysio-bg')).toBe('#ffffff');
+  await expect(prose.locator('.wysio-color-red')).toHaveCSS('color', 'rgb(224, 49, 49)');
+
+  // No data-theme: light, even with a dark OS setting (opt-in, so light-only apps are unaffected).
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.evaluate(() => delete document.documentElement.dataset.theme);
+  expect(await cssVar('--wysio-bg')).toBe('#ffffff');
+  await expect(prose.locator('.wysio-color-red')).toHaveCSS('color', 'rgb(224, 49, 49)');
+
+  // data-theme="dark" still forces dark, including the palette's dark variants.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+  expect(await cssVar('--wysio-bg')).toBe('#0d1117');
+  await expect(prose.locator('.wysio-color-red')).toHaveCSS('color', 'rgb(255, 107, 107)');
+});

@@ -113,7 +113,7 @@ Output is plain `<table><tbody><tr><th|td>`; `colspan`/`rowspan` from pasted con
 ### Alignment, colours and clear formatting
 
 - **Alignment** (`align` menu, or `alignLeft` / `alignCenter` / `alignRight` / `alignJustify`; Ctrl/Cmd+Shift+L/E/R/J) on paragraphs and headings, output as `class="wysio-align-center"` etc. TinyMCE's `style="text-align: …"` is read on input.
-- **Text colour and highlight** (`textColor`, `highlight`) from a palette of 8 colours each, output as `<span class="wysio-color-red">` and `<mark class="wysio-highlight-yellow">`. Inline `color` / `background-color` styles that match a palette colour are read on input; other colours are dropped. Use your own palettes with the `textColors` / `highlightColors` options (also in JSON options), e.g. `textColors: [{ name: 'brand', value: '#0a7', label: 'Brand' }]`; the editor adds their CSS to the page itself, also under a strict Content Security Policy. Pages that display the content need the CSS from `paletteCSS('text', colors)` in their stylesheet.
+- **Text colour and highlight** (`textColor`, `highlight`) from a palette of 8 colours each, output as `<span class="wysio-color-red">` and `<mark class="wysio-highlight-yellow">`. Inline `color` / `background-color` styles that match a palette colour are read on input; other colours are dropped. Use your own palettes with the `textColors` / `highlightColors` options (also in JSON options), e.g. `textColors: [{ name: 'brand', value: '#0a7', label: 'Brand', dark: '#3dd6a3' }]` (`dark` is optional: the colour in the dark theme; the default text colours have lighter dark variants built in); the editor adds their CSS to the page itself, also under a strict Content Security Policy. Pages that display the content need the CSS from `paletteCSS('text', colors)` in their stylesheet. Highlights also set the text colour (dark or white, whichever contrasts with the highlight), so highlighted text stays readable in the dark theme.
 - **Clear formatting** (`clearFormatting`, Ctrl/Cmd+\\) removes all marks except links and resets alignment.
 
 All formatting is output as `wysio-*` classes (no inline styles), so stored HTML works with a strict Content Security Policy and a simple server-side allowlist.
@@ -270,4 +270,12 @@ Missing strings fall back to English. Add more languages with `registerLocale('d
 
 ### Theming
 
-Override any `--wysio-*` CSS variable (check contrast when you change colours). Dark mode: `data-theme="dark"` on the editor or any ancestor.
+Override any `--wysio-*` CSS variable (check contrast when you change colours).
+
+Dark mode, on the editor, `.wysio-prose` or any ancestor (e.g. `<html>`):
+
+- `data-theme="dark"`: always dark.
+- `data-theme="auto"`: follows the OS setting (`prefers-color-scheme`).
+- No `data-theme` (or `"light"`): light. The default, because the editor has its own background and an automatic dark editor would look out of place in a light-only page.
+
+With Tailwind, use `data-theme="auto"` when its `dark:` variant follows `prefers-color-scheme` (the default), or set `data-theme="dark"` next to the `dark` class when the app switches with a class.
