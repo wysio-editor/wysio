@@ -1,9 +1,11 @@
+import { fr } from './locales/fr';
 import { nl } from './locales/nl';
 import { defaultMessages, type Messages } from './messages';
 
 const locales = new Map<string, Messages>([
   ['en', defaultMessages],
   ['nl', nl],
+  ['fr', fr],
 ]);
 
 /** Makes a locale available by code (e.g. `de`, or `pt-br` for a regional variant). */

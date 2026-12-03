@@ -233,7 +233,7 @@ createEditor(el, { plugins: [highlight], toolbar: ['bold', 'highlight'] });
 ### Languages
 
 ```ts
-createEditor(el, { locale: 'nl' }); // built in: 'en' (default) and 'nl'; 'nl-BE' etc. also match
+createEditor(el, { locale: 'nl' }); // built in: 'en' (default), 'nl' and 'fr'; 'nl-BE', 'fr-BE' etc. also match
 createEditor(el, { locale: { bold: 'Fett', italic: 'Kursiv' } }); // your own strings
 createEditor(el, { locale: 'nl', messages: { bold: 'Dikgedrukt' } }); // override single strings
 ```

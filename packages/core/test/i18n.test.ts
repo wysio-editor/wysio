@@ -3,6 +3,7 @@ import {
   availableLocales,
   defaultMessages,
   defineWysioElement,
+  fr,
   nl,
   registerLocale,
   uploadImages,
@@ -13,14 +14,23 @@ const label = (el: HTMLElement, item: string) =>
   el.querySelector(`[data-item="${item}"]`)!.getAttribute('aria-label');
 
 describe('locales', () => {
-  it('ships Dutch with exactly the English keys and matching placeholders', () => {
-    expect(Object.keys(nl).sort()).toEqual(Object.keys(defaultMessages).sort());
+  it.each([
+    ['Dutch', nl],
+    ['French', fr],
+  ])('ships %s with exactly the English keys and matching placeholders', (_, messages) => {
+    expect(Object.keys(messages).sort()).toEqual(Object.keys(defaultMessages).sort());
     for (const [key, english] of Object.entries(defaultMessages)) {
-      const dutch = nl[key as keyof typeof nl];
-      expect(dutch.trim(), key).not.toBe('');
+      const translated = messages[key as keyof typeof messages];
+      expect(translated.trim(), key).not.toBe('');
       const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
-      expect(placeholders(dutch), key).toEqual(placeholders(english));
+      expect(placeholders(translated), key).toEqual(placeholders(english));
     }
+  });
+
+  it.each(['fr', 'fr-BE', 'fr_CA'])('uses the built-in French for %s', (locale) => {
+    const { el, editor } = mount({ locale });
+    expect(editor.locale).toBe('fr');
+    expect(label(el, 'bold')).toBe('Gras');
   });
 
   it('translates the toolbar, menus and dialogs', () => {
