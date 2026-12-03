@@ -27,16 +27,16 @@ const onReady = (editor: Editor) => console.log('ready', editor);
 
 ## Props
 
-| Prop                     | Type                                                                                     | Default             |
-| ------------------------ | ---------------------------------------------------------------------------------------- | ------------------- |
-| `modelValue` (`v-model`) | `string`, or a ProseMirror JSON object with `format="json"`                              | `''`                |
-| `format`                 | `'html' \| 'markdown' \| 'json'`                                                         | `'html'`            |
-| `toolbar`                | `string[] \| false`                                                                      | the default toolbar |
-| `plugins`                | plugins or registered names, e.g. `['markdown']`                                         |                     |
-| `locale`                 | `'en' \| 'nl' \| 'fr' \| …` or a messages object                                         | `'en'`              |
-| `placeholder`            | `string`                                                                                 |                     |
-| `editable`               | `boolean`                                                                                | `true`              |
-| `options`                | any other [`createEditor` option](../core/README.md) (`upload`, `sticky`, `messages`, …) | `{}`                |
+| Prop                     | Type                                                                                                                               | Default             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `modelValue` (`v-model`) | `string`, or a ProseMirror JSON object with `format="json"`                                                                        | `''`                |
+| `format`                 | `'html' \| 'markdown' \| 'json'`                                                                                                   | `'html'`            |
+| `toolbar`                | `string[] \| false`                                                                                                                | the default toolbar |
+| `plugins`                | plugins or registered names, e.g. `['markdown']`                                                                                   |                     |
+| `locale`                 | `'en' \| 'nl' \| 'fr' \| …` or a messages object                                                                                   | `'en'`              |
+| `placeholder`            | `string`                                                                                                                           |                     |
+| `editable`               | `boolean`                                                                                                                          | `true`              |
+| `options`                | any other `createEditor` option from the [`wysio` README](https://www.npmjs.com/package/wysio) (`upload`, `sticky`, `messages`, …) | `{}`                |
 
 `editable` applies immediately. Changing `toolbar`, `plugins`, `locale`, `format`, `placeholder` or `options` recreates the editor and keeps its content. Inline arrays and objects in templates are fine: only real changes count. Define functions such as `upload` outside the template, since a new function counts as a change.
 
