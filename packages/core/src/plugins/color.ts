@@ -14,6 +14,11 @@ export interface PaletteColor {
   name: string;
   /** Hex colour: `#rgb` or `#rrggbb`. */
   value: string;
+  /**
+   * Hex colour for the dark theme (`data-theme="dark"`, or `"auto"` with a dark OS
+   * setting). Without it, `value` is used in both themes.
+   */
+  dark?: string;
   /** Label override. */
   label?: string;
 }
@@ -24,14 +29,14 @@ export interface ColorOptions {
 }
 
 export const DEFAULT_TEXT_COLORS: readonly PaletteColor[] = [
-  { name: 'gray', value: '#868e96' },
-  { name: 'red', value: '#e03131' },
-  { name: 'orange', value: '#e8590c' },
-  { name: 'green', value: '#2f9e44' },
-  { name: 'teal', value: '#0c8599' },
-  { name: 'blue', value: '#1971c2' },
-  { name: 'violet', value: '#6741d9' },
-  { name: 'pink', value: '#c2255c' },
+  { name: 'gray', value: '#868e96', dark: '#adb5bd' },
+  { name: 'red', value: '#e03131', dark: '#ff6b6b' },
+  { name: 'orange', value: '#e8590c', dark: '#ff922b' },
+  { name: 'green', value: '#2f9e44', dark: '#51cf66' },
+  { name: 'teal', value: '#0c8599', dark: '#22b8cf' },
+  { name: 'blue', value: '#1971c2', dark: '#4dabf7' },
+  { name: 'violet', value: '#6741d9', dark: '#9775fa' },
+  { name: 'pink', value: '#c2255c', dark: '#f06595' },
 ];
 
 export const DEFAULT_HIGHLIGHT_COLORS: readonly PaletteColor[] = [
@@ -67,10 +72,11 @@ const NAME = /^[a-z][a-z0-9-]*$/;
 function createPalette(colors: readonly PaletteColor[]) {
   const entries = colors.map((c) => {
     const value = normalizeColor(c.value);
-    if (!value || !NAME.test(c.name)) {
+    const dark = c.dark === undefined ? undefined : normalizeColor(c.dark);
+    if (!value || dark === null || !NAME.test(c.name)) {
       throw new Error(`[wysio] Invalid palette colour "${c.name}" (${c.value}).`);
     }
-    return { ...c, value };
+    return { ...c, value, ...(dark ? { dark } : {}) };
   });
   const byName = new Map(entries.map((c) => [c.name, c]));
   const byValue = new Map(entries.map((c) => [c.value, c.name]));
@@ -101,12 +107,37 @@ export function paletteCSS(kind: 'text' | 'highlight', colors: readonly PaletteC
   return paletteRules(kind, createPalette(colors)).join('\n');
 }
 
+/** Dark text on light highlights, light text on dark ones (WCAG relative luminance). */
+export function highlightTextColor(background: string): string {
+  const hex = normalizeColor(background) ?? '#ffffff';
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  // Contrast with #1f2328 (luminance ≈ 0.016) vs with white.
+  return (luminance + 0.05) / 0.066 >= 1.05 / (luminance + 0.05) ? '#1f2328' : '#ffffff';
+}
+
+/** Selectors under which the dark theme applies, as in prose.css. */
+const DARK_SCOPE = "[data-theme='dark']";
+const AUTO_SCOPE = "[data-theme='auto']";
+
 function paletteRules(kind: 'text' | 'highlight', palette: Palette): string[] {
-  return palette.colors.map((c) =>
+  const declarations = (value: string) =>
     kind === 'text'
-      ? `.wysio-color-${c.name} { color: ${c.value}; }`
-      : `.wysio-highlight-${c.name} { background-color: ${c.value}; }`,
-  );
+      ? `color: ${value};`
+      : `background-color: ${value}; --wysio-highlight-fg: ${highlightTextColor(value)};`;
+  const prefix = kind === 'text' ? 'wysio-color-' : 'wysio-highlight-';
+  const rules = palette.colors.map((c) => `.${prefix}${c.name} { ${declarations(c.value)} }`);
+  for (const c of palette.colors) {
+    if (!c.dark) continue;
+    rules.push(`${DARK_SCOPE} .${prefix}${c.name} { ${declarations(c.dark)} }`);
+    rules.push(
+      `@media (prefers-color-scheme: dark) { ${AUTO_SCOPE} .${prefix}${c.name} { ${declarations(c.dark)} } }`,
+    );
+  }
+  return rules;
 }
 
 interface PaletteSheet {

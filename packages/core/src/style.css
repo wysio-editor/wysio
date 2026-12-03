@@ -48,6 +48,22 @@
   color-scheme: dark;
 }
 
+@media (prefers-color-scheme: dark) {
+  .wysio[data-theme='auto'],
+  [data-theme='auto'] .wysio:not([data-theme='light']) {
+    --wysio-bg: #0d1117;
+    --wysio-fg: #e6edf3;
+    --wysio-tool-active-fg: #79b8ff;
+    /* Dark text: white on the lighter dark-mode accent is only about 3:1. */
+    --wysio-button-primary-fg: #0d1117;
+    --wysio-toolbar-bg: #161b22;
+    --wysio-tool-hover: rgb(255 255 255 / 0.08);
+    --wysio-error: #f85149;
+    --wysio-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+  }
+}
+
 wysio-editor {
   display: block;
 }
