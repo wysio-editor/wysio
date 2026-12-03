@@ -166,6 +166,9 @@ describe('text color and highlight', () => {
         '.wysio-color-brand { color: #112233; }',
         "[data-theme='dark'] .wysio-color-brand { color: #99ccff; }",
         "@media (prefers-color-scheme: dark) { [data-theme='auto'] .wysio-color-brand { color: #99ccff; } }",
+        // A nested data-theme="light" gets the light value back.
+        "[data-theme='dark'] [data-theme='light'] .wysio-color-brand { color: #112233; }",
+        "@media (prefers-color-scheme: dark) { [data-theme='auto'] [data-theme='light'] .wysio-color-brand { color: #112233; } }",
       ].join('\n'),
     );
     expect(() => textColor({ colors: [{ name: 'brand', value: '#123', dark: 'red' }] })).toThrow(

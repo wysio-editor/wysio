@@ -35,7 +35,7 @@
 }
 
 .wysio[data-theme='dark'],
-[data-theme='dark'] .wysio {
+[data-theme='dark'] .wysio:not([data-theme='light']) {
   --wysio-bg: #0d1117;
   --wysio-fg: #e6edf3;
   --wysio-tool-active-fg: #79b8ff;
