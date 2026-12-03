@@ -229,3 +229,62 @@ describe('<wysio-editor> in forms', () => {
     expect(submitted(form)).toEqual({ body: '**bold**' });
   });
 });
+
+describe('labels and size', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is named and focused by a <label for> pointing at the id option', () => {
+    document.body.innerHTML = '<label for="body">Body</label><div id="ed"></div>';
+    const editor = createEditor('#ed', { id: 'body' });
+    const label = document.querySelector('label')!;
+    expect(editor.view.dom.id).toBe('body');
+    expect(label.id).toBe('body-label');
+    expect(editor.view.dom.getAttribute('aria-labelledby')).toBe('body-label');
+    expect(editor.view.dom.hasAttribute('aria-label')).toBe(false);
+
+    label.click();
+    expect(editor.view.hasFocus()).toBe(true);
+
+    editor.destroy();
+    editor.view.dom.blur();
+    const focus = vi.spyOn(editor.view, 'focus');
+    label.click();
+    expect(focus).not.toHaveBeenCalled();
+  });
+
+  it("links labels of a textarea target, keeping a label's own id", () => {
+    document.body.innerHTML =
+      '<label id="mine" for="ta">Text</label><label for="ta">Help</label><textarea id="ta"></textarea>';
+    const editor = createEditor('#ta');
+    expect(editor.view.dom.getAttribute('aria-labelledby')).toBe('mine ta-label-2');
+  });
+
+  it('prefers ariaLabel and ariaLabelledby over labels', () => {
+    document.body.innerHTML = '<label for="a">A</label><div id="ed1"></div><div id="ed2"></div>';
+    const named = createEditor('#ed1', { id: 'a', ariaLabel: 'Named' });
+    expect(named.view.dom.getAttribute('aria-label')).toBe('Named');
+    expect(named.view.dom.hasAttribute('aria-labelledby')).toBe(false);
+    const linked = createEditor('#ed2', { ariaLabelledby: 'heading' });
+    expect(linked.view.dom.getAttribute('aria-labelledby')).toBe('heading');
+    expect(linked.view.dom.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('keeps the generic name without labels', () => {
+    document.body.innerHTML = '<div id="ed"></div>';
+    const editor = createEditor('#ed');
+    expect(editor.view.dom.id).toMatch(/^wysio-\d+$/);
+    expect(editor.view.dom.getAttribute('aria-label')).toBe('Rich text editor');
+  });
+
+  it('sets --wysio-min-height from minHeight, and removes it on destroy', () => {
+    document.body.innerHTML = '<div id="a"></div><div id="b"></div>';
+    const px = createEditor('#a', { minHeight: 300 });
+    const css = createEditor('#b', { minHeight: '20rem' });
+    expect(px.dom.style.getPropertyValue('--wysio-min-height')).toBe('300px');
+    expect(css.dom.style.getPropertyValue('--wysio-min-height')).toBe('20rem');
+    px.destroy();
+    expect(px.dom.style.getPropertyValue('--wysio-min-height')).toBe('');
+  });
+});

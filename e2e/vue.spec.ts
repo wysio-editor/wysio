@@ -62,3 +62,11 @@ test('the Vue page passes axe', async ({ page }) => {
     violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
   ).toEqual([]);
 });
+
+test('a <label for> names and focuses the editor; minHeight sets its height', async ({ page }) => {
+  const editor = page.getByRole('textbox', { name: 'Notes (Markdown)' });
+  await expect(editor).toHaveAttribute('id', 'vue-notes');
+  await expect(editor).toHaveCSS('min-height', '120px');
+  await page.getByText('Notes (Markdown)', { exact: true }).click();
+  await expect(editor).toBeFocused();
+});

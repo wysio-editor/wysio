@@ -70,6 +70,20 @@ Server-rendered pages can use `autoInit()`, which turns every `[data-wysio]` ele
 </script>
 ```
 
+#### Labels and size
+
+```html
+<label for="body">Body</label>
+<div id="editor"></div>
+<script type="module">
+  createEditor('#editor', { id: 'body', minHeight: 300 });
+</script>
+```
+
+`id` sets the editing area's id. A `<label for>` pointing at it (or at a textarea target's id) becomes the editor's accessible name (`aria-labelledby`), and clicking it focuses the editor. `ariaLabel` or `ariaLabelledby` override this; without any of them the editor is called "Rich text editor" (translated). Labels are looked up when the editor is created.
+
+`minHeight` sets the editing area's minimum height: pixels or a CSS length (`'20rem'`, default `10rem`). It sets `--wysio-min-height`, which can also come from an ancestor (`<div style="--wysio-min-height: 400px">`). The editor grows with its content.
+
 It skips elements that already have an editor (safe to call again after the page changes), logs and skips elements it cannot set up, and `getEditor(element)` returns an element's editor. Plugins can be named in JSON once registered with `registerPlugin(name, factory)`; importing `wysio/markdown` (or using `wysio.full.iife.js`) registers `markdown`.
 
 ### Web component
@@ -270,7 +284,21 @@ Missing strings fall back to English. Add more languages with `registerLocale('d
 
 ### Theming
 
-Override any `--wysio-*` CSS variable (check contrast when you change colours).
+Override the `--wysio-*` CSS variables (check contrast when you change colours). Colours and fonts are set on `.wysio` and `.wysio-prose` themselves (per theme), so override them there (`.my-form .wysio { --wysio-accent: #0b7285; }`); the size variables are read with a fallback and can also be set on any ancestor.
+
+| Variable                                                                                              | Default                    |                                                                   |
+| ----------------------------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------- |
+| `--wysio-min-height`                                                                                  | `10rem`                    | Minimum height of the editing area (also the `minHeight` option). |
+| `--wysio-padding`                                                                                     | `0.75rem 1rem`             | Padding of the editing area.                                      |
+| `--wysio-font-family`, `--wysio-font-size`, `--wysio-line-height`                                     | system font, `1rem`, `1.6` | Editor text.                                                      |
+| `--wysio-fg`, `--wysio-bg`                                                                            |                            | Text and background.                                              |
+| `--wysio-border`, `--wysio-radius`                                                                    | `8px` radius               | Outer border and its radius; also table borders.                  |
+| `--wysio-toolbar-bg`, `--wysio-tool-hover`, `--wysio-tool-active-bg`, `--wysio-tool-active-fg`        |                            | Toolbar.                                                          |
+| `--wysio-accent`, `--wysio-focus-ring`, `--wysio-button-primary-fg`                                   |                            | Accent colour, focus outline, text on primary buttons.            |
+| `--wysio-popover-bg`, `--wysio-shadow`                                                                |                            | Dialogs and menus.                                                |
+| `--wysio-error`                                                                                       |                            | Validation messages in dialogs.                                   |
+| `--wysio-link`, `--wysio-muted`, `--wysio-code-bg`, `--wysio-quote-border`, `--wysio-table-header-bg` |                            | Content (also on `.wysio-prose`).                                 |
+| `--wysio-highlight-fg`                                                                                |                            | Text on a highlight; set by the highlight classes.                |
 
 Dark mode, on the editor, `.wysio-prose` or any ancestor (e.g. `<html>`):
 

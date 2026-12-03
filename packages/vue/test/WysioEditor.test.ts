@@ -167,6 +167,19 @@ describe('WysioEditor', () => {
     ).toEqual(['italic']);
   });
 
+  it('passes id and minHeight to the editor, so <label for> works', () => {
+    document.body.innerHTML = '<label for="body">Body</label><div id="app"></div>';
+    const wrapper = mount(WysioEditor, {
+      props: { id: 'body', minHeight: 400 },
+      attachTo: '#app',
+    });
+    const editor = editorOf(wrapper);
+    expect(editor.view.dom.id).toBe('body');
+    expect(editor.view.dom.getAttribute('aria-labelledby')).toBe('body-label');
+    expect(wrapper.find('.wysio-vue').attributes('id')).toBeUndefined();
+    expect(editor.dom.style.getPropertyValue('--wysio-min-height')).toBe('400px');
+  });
+
   it('re-emits focus, blur and error', async () => {
     const wrapper = mount(WysioEditor, {
       props: { options: { upload: () => Promise.reject(new Error('nope')) } },

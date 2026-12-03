@@ -64,8 +64,11 @@ function loadSample() {
     </section>
     <section>
       <h2>format="markdown"</h2>
+      <label for="vue-notes" class="field-label">Notes (Markdown)</label>
       <WysioEditor
+        id="vue-notes"
         v-model="notes"
+        :min-height="120"
         format="markdown"
         :plugins="['markdown']"
         :toolbar="['heading', '|', 'bold', 'italic', '|', 'bulletList', 'link']"

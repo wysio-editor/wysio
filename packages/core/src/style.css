@@ -19,8 +19,6 @@
   --wysio-error: #cf222e;
   --wysio-popover-bg: var(--wysio-bg);
   --wysio-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-  --wysio-min-height: 10rem;
-  --wysio-padding: 0.75rem 1rem;
 
   position: relative;
   display: block;
@@ -154,8 +152,8 @@ wysio-editor {
 /* Editing area (includes the essentials of prosemirror-view/style/prosemirror.css) */
 .wysio-content {
   position: relative;
-  min-height: var(--wysio-min-height);
-  padding: var(--wysio-padding);
+  min-height: var(--wysio-min-height, 10rem);
+  padding: var(--wysio-padding, 0.75rem 1rem);
   outline: none;
   word-wrap: break-word;
   white-space: pre-wrap;
@@ -505,8 +503,8 @@ wysio-editor {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--wysio-min-height);
-  padding: var(--wysio-padding);
+  min-height: var(--wysio-min-height, 10rem);
+  padding: var(--wysio-padding, 0.75rem 1rem);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8125rem;
   line-height: 1.5;
