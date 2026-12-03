@@ -1,5 +1,5 @@
 import { toggleMark } from 'prosemirror-commands';
-import type { MarkSpec } from 'prosemirror-model';
+import { Fragment, type MarkSpec } from 'prosemirror-model';
 import { isMarkActive } from '../commands';
 import { icons } from '../icons';
 import { definePlugin, type WysioPlugin } from '../plugin';
@@ -64,8 +64,17 @@ export const underline = markPlugin(
   {
     parseDOM: [
       { tag: 'u' },
-      { style: 'text-decoration', getAttrs: (v) => hasDecoration(v as string, 'underline') },
-      { style: 'text-decoration-line', getAttrs: (v) => hasDecoration(v as string, 'underline') },
+      // Not consuming: `text-decoration: underline line-through` is also a strike.
+      {
+        style: 'text-decoration',
+        getAttrs: (v) => hasDecoration(v as string, 'underline'),
+        consuming: false,
+      },
+      {
+        style: 'text-decoration-line',
+        getAttrs: (v) => hasDecoration(v as string, 'underline'),
+        consuming: false,
+      },
     ],
     toDOM: () => ['u', 0],
   },
@@ -94,7 +103,17 @@ export const code = markPlugin(
   'code',
   {
     code: true,
-    parseDOM: [{ tag: 'code' }],
+    parseDOM: [
+      {
+        tag: 'code',
+        // The text exactly as written: spaces and tabs are significant in code (the
+        // default parser collapses them, which lost indentation in Markdown code blocks).
+        getContent: (dom, schema) => {
+          const text = (dom.textContent ?? '').replace(/\r\n?|\n/g, ' ');
+          return text ? Fragment.from(schema.text(text)) : Fragment.empty;
+        },
+      },
+    ],
     toDOM: () => ['code', 0],
   },
   'Mod-e',

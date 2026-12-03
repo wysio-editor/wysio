@@ -54,6 +54,10 @@ describe('Markdown input', () => {
       '<p><code>const a = 1;</code><br><br><code>return a;</code></p>',
     );
     expect(fromMarkdown('    indented code').getHTML()).toBe('<p><code>indented code</code></p>');
+    // Indentation and runs of spaces are kept.
+    expect(fromMarkdown('```\n#0 a.php(12)\n  #1   {main}\n\tx\n```').getHTML()).toBe(
+      '<p><code>#0 a.php(12)</code><br><code>  #1   {main}</code><br><code>\tx</code></p>',
+    );
   });
 
   it('keeps raw HTML as text', () => {
