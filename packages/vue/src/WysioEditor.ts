@@ -74,6 +74,10 @@ export const WysioEditor = defineComponent({
     locale: { type: [String, Object] as PropType<string | Messages>, default: undefined },
     placeholder: { type: String, default: undefined },
     editable: { type: Boolean, default: true },
+    /** Id of the editing area, so `<label for="…">` names and focuses the editor. */
+    id: { type: String, default: undefined },
+    /** Minimum height of the editing area: pixels, or a CSS length such as `'20rem'`. */
+    minHeight: { type: [Number, String] as PropType<number | string>, default: undefined },
     /** Any other `createEditor` options. Props above take precedence. */
     options: { type: Object as PropType<EditorOptions>, default: () => ({}) },
   },
@@ -112,6 +116,8 @@ export const WysioEditor = defineComponent({
         locale: props.locale ?? props.options.locale,
         placeholder: props.placeholder ?? props.options.placeholder,
         editable: props.editable,
+        id: props.id ?? props.options.id,
+        minHeight: props.minHeight ?? props.options.minHeight,
       });
       ed.on('change', () => emit('update:modelValue', valueOf(ed)));
       ed.on('focus', (_e, event) => emit('focus', event));
@@ -153,6 +159,8 @@ export const WysioEditor = defineComponent({
         props.locale,
         props.format,
         props.placeholder,
+        props.id,
+        props.minHeight,
         props.options,
       ],
       (next, previous) => {

@@ -91,8 +91,24 @@ export interface EditorOptions {
   highlightColors?: readonly PaletteColor[];
   placeholder?: string;
   editable?: boolean;
-  /** Accessible name of the editing area. */
+  /**
+   * Accessible name of the editing area. Without it (and without `ariaLabelledby`),
+   * `<label for>` elements pointing at `id` name the editor; otherwise a generic
+   * "Rich text editor".
+   */
   ariaLabel?: string;
+  /** Id(s) of the element(s) that name the editing area (`aria-labelledby`). */
+  ariaLabelledby?: string;
+  /**
+   * Id of the editing area, so a `<label for="…">` names it and focuses it when
+   * clicked (a textarea target's id works the same way). Default: a generated id.
+   */
+  id?: string;
+  /**
+   * Minimum height of the editing area: pixels, or any CSS length (`'20rem'`). Same as
+   * setting `--wysio-min-height` on the editor or an ancestor. Default `10rem`.
+   */
+  minHeight?: number | string;
   /**
    * `overflow` (default): items that don't fit move into a "More" menu.
    * `wrap`: the toolbar wraps onto more rows.
@@ -104,7 +120,7 @@ export interface EditorOptions {
    */
   sticky?: boolean | number;
   /**
-   * UI language: a code such as `nl` or `nl-BE` (built in: `en`, `nl`; add more with
+   * UI language: a code such as `nl` or `nl-BE` (built in: `en`, `nl`, `fr`; add more with
    * `registerLocale`), or a messages object. Missing strings fall back to English.
    */
   locale?: string | Messages;
@@ -162,6 +178,8 @@ export class Editor {
   private editable: boolean;
   private currentMode: EditorMode = 'wysiwyg';
   private destroyed = false;
+  /** Ids `<label for>` can point at: the `id` option and a textarea target's id. */
+  private readonly labelIds: string[] = [];
 
   constructor(target: HTMLElement | string, options: EditorOptions = {}) {
     const element =
@@ -205,7 +223,9 @@ export class Editor {
     mount.className = 'wysio-body';
     this.dom.appendChild(mount);
 
-    const id = `wysio-${++editorCount}`;
+    const id = options.id || `wysio-${++editorCount}`;
+    this.labelIds = [id, this.textarea?.id].filter((v): v is string => !!v);
+    const labelledby = options.ariaLabel ? undefined : options.ariaLabelledby || this.labelLinks();
     this.view = new EditorView(mount, {
       state: EditorState.create({
         doc: this.parseContent(initial, initialFormat),
@@ -217,7 +237,9 @@ export class Editor {
         class: 'wysio-content',
         role: 'textbox',
         'aria-multiline': 'true',
-        'aria-label': options.ariaLabel ?? this.t('editor'),
+        ...(labelledby
+          ? { 'aria-labelledby': labelledby }
+          : { 'aria-label': options.ariaLabel ?? this.t('editor') }),
       },
       dispatchTransaction: (tr) => this.dispatch(tr),
       handleDOMEvents: {
@@ -262,9 +284,35 @@ export class Editor {
     }
     this.form = (this.textarea ?? this.input)?.form ?? null;
     this.form?.addEventListener('reset', this.onFormReset);
+    doc.addEventListener('click', this.onLabelClick);
+    if (options.minHeight !== undefined && options.minHeight !== '') {
+      const height = options.minHeight;
+      this.dom.style.setProperty(
+        '--wysio-min-height',
+        typeof height === 'number' ? `${height}px` : height,
+      );
+    }
     this.initialContent = this.isEmpty ? null : this.getJSON();
     this.syncTextarea();
   }
+
+  /** `<label for>` elements pointing at the editor, by their (given or added) ids. */
+  private labelLinks(): string | undefined {
+    const doc = this.dom.ownerDocument;
+    const ids: string[] = [];
+    for (const label of doc.querySelectorAll('label')) {
+      if (!this.labelIds.includes(label.htmlFor)) continue;
+      if (!label.id) label.id = `${label.htmlFor}-label${ids.length ? `-${ids.length + 1}` : ''}`;
+      ids.push(label.id);
+    }
+    return ids.length ? ids.join(' ') : undefined;
+  }
+
+  /** A contenteditable isn't labelable, so clicking its `<label for>` does nothing by itself. */
+  private readonly onLabelClick = (event: MouseEvent): void => {
+    const label = (event.target as Element | null)?.closest?.('label');
+    if (label && this.labelIds.includes(label.htmlFor)) this.focus();
+  };
 
   private createProseMirrorPlugins(ctx: PluginContext): Plugin[] {
     const rules = this.plugins.flatMap((p) => p.inputRules?.(ctx) ?? []);
@@ -470,6 +518,7 @@ export class Editor {
     this.view.destroy();
     this.toolbar?.destroy();
     this.form?.removeEventListener('reset', this.onFormReset);
+    this.dom.ownerDocument.removeEventListener('click', this.onLabelClick);
     this.input?.remove();
     if (this.textarea) {
       this.textarea.value = value;
@@ -478,6 +527,7 @@ export class Editor {
     } else {
       this.dom.classList.remove('wysio', 'wysio-sticky');
       this.dom.style.removeProperty('--wysio-sticky-top');
+      if (this.options.minHeight !== undefined) this.dom.style.removeProperty('--wysio-min-height');
       delete this.dom.dataset.mode;
       this.dom.innerHTML = html;
     }
