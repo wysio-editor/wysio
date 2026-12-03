@@ -1,5 +1,11 @@
 # wysio
 
+## 0.2.0-alpha.6
+
+### Patch Changes
+
+- 3ef110c: Inline code keeps its text as written: runs of spaces and tabs are no longer collapsed, so Markdown code blocks keep their indentation (also in `.wysio-prose`, which now shows code with `white-space: break-spaces`). `text-decoration: underline line-through` now gives both underline and strikethrough.
+
 ## 0.2.0-alpha.5
 
 ### Minor Changes
