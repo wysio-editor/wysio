@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "wysio": "0.2.0-alpha.4",
-    "@wysio/vue": "0.1.0-alpha.1"
+    "wysio": "0.2.0-alpha.5",
+    "@wysio/vue": "0.1.0-alpha.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.1",

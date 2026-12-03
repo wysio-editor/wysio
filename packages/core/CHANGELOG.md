@@ -1,5 +1,20 @@
 # wysio
 
+## 0.2.0-alpha.5
+
+### Minor Changes
+
+- 2812e18: Field options:
+
+  - `id` sets the editing area's id. A `<label for>` pointing at it (or at a textarea target's id) names the editor (`aria-labelledby`) and focuses it when clicked. New `ariaLabelledby` option.
+  - `minHeight` (pixels or a CSS length) sets the editing area's minimum height. `--wysio-min-height` and `--wysio-padding` are now read with a fallback, so they can also be set on an ancestor.
+  - `@wysio/vue`: `id` and `minHeight` props.
+  - README: a table of the supported `--wysio-*` variables. The `locale` doc comment lists `fr`.
+
+### Patch Changes
+
+- 7333451: `data-theme="light"` inside a dark or `auto` theme now also restores the light palette colours (and, for `data-theme="dark"` ancestors, the light theme variables), so a white card in a dark page keeps readable text colours. `paletteCSS()` emits the matching rules for custom colours with a `dark` value.
+
 ## 0.2.0-alpha.4
 
 ### Minor Changes
