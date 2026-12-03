@@ -1,5 +1,20 @@
 # wysio
 
+## 0.2.0-alpha.4
+
+### Minor Changes
+
+- 729cf30: French: `locale: 'fr'` (also `fr-BE`, `fr-CA` etc.) is built in, next to English and Dutch, and exported as `fr`. Terminology follows the French versions of Word and Google Docs.
+- b54c323: Dark mode and palettes:
+
+  - `data-theme="auto"` (on the editor, `.wysio-prose` or an ancestor) follows the OS setting (`prefers-color-scheme`). `data-theme="dark"` still forces dark; without `data-theme` the editor stays light, as before.
+  - Highlights set a readable text colour for their background (`--wysio-highlight-fg`), so highlighted text no longer turns light-on-light in the dark theme. `paletteCSS('highlight', …)` includes it.
+  - The default text colours have lighter variants in the dark theme. Custom palette colours accept an optional `dark` value, which `paletteCSS()` and the editor's own palette CSS use for the dark theme.
+
+### Patch Changes
+
+- fada46f: Docs: the `wysio` README lists every built-in toolbar item (alignment, colour, clear formatting and table items were missing) and the default toolbar. The `@wysio/vue` README links to the `wysio` README on npm instead of a monorepo path.
+
 ## 0.2.0-alpha.3
 
 ### Patch Changes
