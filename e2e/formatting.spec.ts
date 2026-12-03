@@ -125,3 +125,24 @@ test('displays stored content with .wysio-prose, without editor chrome', async (
   await expect(content.locator('img.wysio-image-left')).toHaveCSS('float', 'left');
   await expect(content).toHaveCSS('white-space', /break-spaces|pre-wrap/);
 });
+
+test('keeps list markers under a CSS reset like Tailwind preflight', async ({ page }) => {
+  await page.goto('/');
+  // Tailwind's preflight, unlayered and loaded after the editor's CSS.
+  await page.addStyleTag({ content: 'ol, ul, menu { list-style: none; margin: 0; padding: 0; }' });
+  await page.evaluate(() =>
+    (window as unknown as { editor: { setContent(c: string, o: object): void } }).editor.setContent(
+      '<ul><li><p>a</p><ul><li><p>b</p><ul><li><p>c</p></li></ul></li></ul></li></ul>' +
+        '<ol><li><p>1</p><ul><li><p>x</p></li></ul></li></ol>',
+      { emitChange: true },
+    ),
+  );
+
+  for (const root of [page.getByTestId('prose-output'), page.locator('#editor .wysio-content')]) {
+    await expect(root.locator('> ul')).toHaveCSS('list-style-type', 'disc');
+    await expect(root.locator('> ul > li > ul')).toHaveCSS('list-style-type', 'circle');
+    await expect(root.locator('> ul > li > ul > li > ul')).toHaveCSS('list-style-type', 'square');
+    await expect(root.locator('> ol')).toHaveCSS('list-style-type', 'decimal');
+    await expect(root.locator('> ol > li > ul')).toHaveCSS('list-style-type', 'circle');
+  }
+});
