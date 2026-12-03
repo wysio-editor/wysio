@@ -12,6 +12,7 @@ describe('HTML round-trip', () => {
     ['underline', '<p><u>underline</u></p>'],
     ['strike', '<p><s>strike</s></p>'],
     ['inline code', '<p><code>x = 1</code></p>'],
+    ['inline code with significant spaces', '<p><code>  if (a)  {\tb }</code></p>'],
     ['link', '<p><a href="https://example.com">link</a></p>'],
     [
       'link in new tab',
@@ -46,6 +47,22 @@ describe('HTML round-trip', () => {
         '<p><span style="font-weight:bold">b</span><span style="font-style:italic">i</span><span style="text-decoration:underline">u</span><span style="text-decoration:line-through">s</span></p>',
       ),
     ).toBe('<p><strong>b</strong><em>i</em><u>u</u><s>s</s></p>');
+    // Both decorations in one declaration.
+    expect(roundTrip('<p><span style="text-decoration: underline line-through">x</span></p>')).toBe(
+      '<p><u><s>x</s></u></p>',
+    );
+    expect(
+      roundTrip('<p><span style="text-decoration-line: line-through underline">x</span></p>'),
+    ).toBe('<p><u><s>x</s></u></p>');
+  });
+
+  it('keeps inline code text as written, and other marks around it', () => {
+    expect(roundTrip('<p>a   b <code>c   d</code></p>')).toBe('<p>a b <code>c   d</code></p>');
+    expect(roundTrip('<p><code>line\nbreak</code></p>')).toBe('<p><code>line break</code></p>');
+    expect(roundTrip('<p><strong><code>x  y</code></strong></p>')).toBe(
+      '<p><strong><code>x  y</code></strong></p>',
+    );
+    expect(roundTrip('<p><code></code>x</p>')).toBe('<p>x</p>');
   });
 
   it('ignores the Google Docs <b style="font-weight:normal"> wrapper', () => {
