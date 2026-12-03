@@ -188,4 +188,16 @@ test('data-theme="auto" follows the OS colour scheme, also for palette colours',
   await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
   expect(await cssVar('--wysio-bg')).toBe('#0d1117');
   await expect(prose.locator('.wysio-color-red')).toHaveCSS('color', 'rgb(255, 107, 107)');
+
+  // A nested data-theme="light" (a white card) gets the light values back, under dark and auto.
+  await prose.evaluate((el) => (el.dataset.theme = 'light'));
+  await editor.evaluate((el) => (el.closest<HTMLElement>('.wysio')!.dataset.theme = 'light'));
+  for (const theme of ['dark', 'auto']) {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    expect(await cssVar('--wysio-bg')).toBe('#ffffff');
+    await expect(prose).toHaveCSS('--wysio-border', '#d0d7de');
+    await expect(prose.locator('.wysio-color-red')).toHaveCSS('color', 'rgb(224, 49, 49)');
+    await expect(editor.locator('.wysio-color-red')).toHaveCSS('color', 'rgb(224, 49, 49)');
+  }
 });

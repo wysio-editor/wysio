@@ -278,4 +278,6 @@ Dark mode, on the editor, `.wysio-prose` or any ancestor (e.g. `<html>`):
 - `data-theme="auto"`: follows the OS setting (`prefers-color-scheme`).
 - No `data-theme` (or `"light"`): light. The default, because the editor has its own background and an automatic dark editor would look out of place in a light-only page.
 
+`data-theme="light"` inside a dark or `auto` theme switches back to the light values, palette colours included: for a white card or a print preview in a dark page.
+
 With Tailwind, use `data-theme="auto"` when its `dark:` variant follows `prefers-color-scheme` (the default), or set `data-theme="dark"` next to the `dark` class when the app switches with a class.

@@ -122,6 +122,8 @@ export function highlightTextColor(background: string): string {
 /** Selectors under which the dark theme applies, as in prose.css. */
 const DARK_SCOPE = "[data-theme='dark']";
 const AUTO_SCOPE = "[data-theme='auto']";
+/** data-theme="light" inside a dark or auto theme: back to the light value. */
+const LIGHT = "[data-theme='light']";
 
 function paletteRules(kind: 'text' | 'highlight', palette: Palette): string[] {
   const declarations = (value: string) =>
@@ -135,6 +137,13 @@ function paletteRules(kind: 'text' | 'highlight', palette: Palette): string[] {
     rules.push(`${DARK_SCOPE} .${prefix}${c.name} { ${declarations(c.dark)} }`);
     rules.push(
       `@media (prefers-color-scheme: dark) { ${AUTO_SCOPE} .${prefix}${c.name} { ${declarations(c.dark)} } }`,
+    );
+  }
+  for (const c of palette.colors) {
+    if (!c.dark) continue;
+    rules.push(`${DARK_SCOPE} ${LIGHT} .${prefix}${c.name} { ${declarations(c.value)} }`);
+    rules.push(
+      `@media (prefers-color-scheme: dark) { ${AUTO_SCOPE} ${LIGHT} .${prefix}${c.name} { ${declarations(c.value)} } }`,
     );
   }
   return rules;
