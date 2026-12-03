@@ -33,7 +33,7 @@ const onReady = (editor: Editor) => console.log('ready', editor);
 | `format`                 | `'html' \| 'markdown' \| 'json'`                                                         | `'html'`            |
 | `toolbar`                | `string[] \| false`                                                                      | the default toolbar |
 | `plugins`                | plugins or registered names, e.g. `['markdown']`                                         |                     |
-| `locale`                 | `'en' \| 'nl' \| 'fr' \| …` or a messages object                                                 | `'en'`              |
+| `locale`                 | `'en' \| 'nl' \| 'fr' \| …` or a messages object                                         | `'en'`              |
 | `placeholder`            | `string`                                                                                 |                     |
 | `editable`               | `boolean`                                                                                | `true`              |
 | `options`                | any other [`createEditor` option](../core/README.md) (`upload`, `sticky`, `messages`, …) | `{}`                |
