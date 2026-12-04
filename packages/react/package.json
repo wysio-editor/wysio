@@ -1,6 +1,6 @@
 {
   "name": "@wysio/react",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.0",
   "description": "React component for Wysio Editor, the ProseMirror-based WYSIWYG editor.",
   "license": "MIT",
   "author": "EveraertCooreman",
