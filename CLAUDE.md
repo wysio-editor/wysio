@@ -22,9 +22,9 @@ Differentiators: MIT license (TinyMCE and CKEditor free tiers are GPL), flat pri
 | npm package (alias) | `wysio-editor` | Placeholder 0.0.1 published |
 | npm scope | `@wysio` (org) | Created; for `@wysio/vue`, `@wysio/react`, `@wysio/pro` etc. |
 | Packagist | `wysio/laravel` | Published v0.0.1, auto-update webhook set |
-| GitHub org | `wysio-editor` | Repos: `wysio` (this monorepo, private for now), `laravel` (public), `website` (private) |
+| GitHub org | `wysio-editor` | Repos: `wysio` (this monorepo, public), `laravel` (public), `website` (private) |
 
-Trademark check for "Wysio" (TMview, classes 9 and 42) is still to do; not a blocker for development.
+Trademark check for "Wysio" (TMview, classes 9 and 42): done, no conflicts.
 
 ## Development environment
 
@@ -67,8 +67,8 @@ Pro (later, separate private package, never locked code inside the free bundle):
 ## Roadmap
 
 1. **Core engine** (about 3 weeks): monorepo, ProseMirror schema, toolbar, basic formatting. **Completed.**
-2. **Free MVP** (about 8 weeks): free plugins, clean paste, Vue + Laravel wrappers; replace TinyMCE in Rens's own projects. Gate: running in his own production projects. ← **we are here**
-3. **Public launch** (about 6 weeks): docs site, playground, npm + Packagist releases, React wrapper. Gate: outside users asking for features.
+2. **Free MVP** (about 8 weeks): free plugins, clean paste, Vue + Laravel wrappers; replace TinyMCE in Rens's own projects. Gate: running in his own production projects. **Completed.**
+3. **Public launch** (about 6 weeks): docs site, playground, npm + Packagist releases, React wrapper. Gate: outside users asking for features. ← **we are here**
 4. **Pro + shop** (about 8 weeks): first Pro plugins, license service, customer portal, payments. Gate: first paying customer.
 
 ## Phase 1: core engine (completed)
@@ -149,7 +149,22 @@ Vite page showing the editor, live HTML and JSON output panes, a dark-mode toggl
 
 Not in phase 1: tables, images, paste handling beyond ProseMirror defaults, Vue/React wrappers, Laravel package, Markdown output, Pro features.
 
-## Phase 2: Free MVP (current)
+## Phase 3: Public launch (current)
+
+Goal: a 1.0.0 that outside developers can find, try and rely on.
+
+Done: `wysio` and `laravel` repos public; trademark check.
+
+1. **`@wysio/react`** (`packages/react`): same shape as `@wysio/vue`. Controlled `value` + `onChange`, `format`, `toolbar`, `plugins`, `locale`, `placeholder`, `editable`, `id`, `minHeight`, `options`; `onReady`, `onFocus`, `onBlur`, `onError`; the editor instance via `ref`. Only call `setContent` when the value differs from the editor's (no cursor jumps). `react` / `react-dom` as peerDependencies (`^18 || ^19`), StrictMode-safe, a React page in `apps/demo`, tests with Testing Library and E2E.
+2. **API freeze for 1.0**: review and document what 1.0 promises not to break: stored HTML (classes, elements) and JSON schema, `EditorOptions`, the plugin API, `--wysio-*` variables and CSS classes, web component attributes/events, and `getHTML()` ↔ `Wysio::sanitize()` parity (fixtures in wysio-laravel `tests/fixtures`).
+3. **Docs site and playground** (in the `website` repo): getting started per framework, options reference, plugins, theming, Laravel guide, migrating from TinyMCE.
+4. **Quality**: mobile/touch pass (toolbar, popovers, selection), a security review of `getHTML()`, paste and the sanitiser.
+5. **Release mechanics**: exit Changesets pre mode, release `wysio@1.0.0`, `@wysio/vue@1.0.0`, `@wysio/react@1.0.0` and `wysio/laravel` 1.0.0; point the `wysio-editor` alias package at `wysio`; keep `latest` on the stable releases.
+6. **Laravel**: image upload endpoint (deferred from phase 2), then Livewire binding and Filament field (v1.x).
+
+## Phase 2: Free MVP (completed)
+
+Status: **completed** (wysio 0.2.0-alpha.6, @wysio/vue 0.1.0-alpha.2, wysio/laravel 0.1.0-alpha.7; TinyMCE replaced in Indigo, feedback rounds tracked in a local, untracked `WYSIO-FEEDBACK.md`). The spec below is kept as reference; the code is the source of truth.
 
 Goal: a free editor complete enough to replace TinyMCE in Rens's own Laravel + Vue projects, plus the Vue wrapper. The Laravel package is built in parallel in `~/code/wysio-laravel` (see the CLAUDE.md there); it depends on items 9 and 12 below.
 
