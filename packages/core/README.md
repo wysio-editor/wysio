@@ -2,7 +2,7 @@
 
 Core package of [Wysio Editor](https://www.wysio-editor.com): a ProseMirror-based WYSIWYG editor. MIT licensed.
 
-> **Release candidate for 1.0.** The API is frozen: [API.md](https://github.com/wysio-editor/wysio/blob/main/API.md) lists what 1.x keeps stable.
+> Stable since 1.0.0: [API.md](https://github.com/wysio-editor/wysio/blob/main/API.md) lists what 1.x keeps stable.
 
 ## Usage
 

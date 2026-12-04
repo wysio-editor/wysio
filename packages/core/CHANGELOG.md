@@ -1,5 +1,20 @@
 # wysio
 
+## 1.0.0
+
+The first stable release. [`API.md`](https://github.com/wysio-editor/wysio/blob/main/API.md) lists what 1.x keeps stable: stored HTML and JSON, the JavaScript and plugin API, the web component, and CSS variables and classes. Content saved with 1.0 loads and saves unchanged in every 1.x release.
+
+What's in it:
+
+- **Editing:** headings 1–4, bold, italic, underline, strike, inline code, links, bulleted and numbered lists, quotes, horizontal rules, line breaks, images (URL or upload adapter), basic tables, text alignment, text colour and highlight palettes (with dark-theme values), clear formatting, undo/redo, Markdown-style input rules and keyboard shortcuts.
+- **Input and output:** sanitised HTML, ProseMirror JSON, and Markdown (`wysio/markdown`); clean paste from Word, Google Docs and web pages; an HTML source view.
+- **Integration:** `createEditor`, plain HTML forms (`name`, textarea targets, `autoInit()`), the form-associated `<wysio-editor>` web component, and CDN builds (`wysio.iife.js`, `wysio.full.iife.js`).
+- **Interface:** an accessible toolbar with overflow and sticky modes, labels, `attributes` for error states, `minHeight`, and English, Dutch and French UI.
+- **Styling:** CSS variables, light/dark/auto themes, and `prose.css` for display pages.
+- **Plugins:** a plugin API, built-in plugins you can leave out, and `registerPlugin` for JSON configs.
+
+The versions below are the pre-releases that led up to 1.0.0.
+
 ## 1.0.0-rc.0
 
 ### Major Changes

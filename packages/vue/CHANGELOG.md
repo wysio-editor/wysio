@@ -1,5 +1,17 @@
 # @wysio/vue
 
+## 1.0.0
+
+The first stable release of `<WysioEditor>` for Vue 3.3+:
+
+- `v-model` in `html`, `markdown` or `json`;
+- props for the toolbar, plugins, locale, placeholder, `editable`, `id`, `minHeight`, `attributes` and any other editor option;
+- `ready`, `focus`, `blur` and `error` events, and the editor through a template ref.
+
+The editor is only recreated for real configuration changes, and typing never resets the cursor. See [`API.md`](https://github.com/wysio-editor/wysio/blob/main/API.md) for what 1.x keeps stable.
+
+The versions below are the pre-releases that led up to 1.0.0.
+
 ## 1.0.0-rc.0
 
 ### Major Changes

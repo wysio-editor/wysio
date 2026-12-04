@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "wysio": "1.0.0-rc.0",
-    "@wysio/vue": "1.0.0-rc.0",
-    "@wysio/react": "1.0.0-rc.0",
+    "wysio": "1.0.0",
+    "@wysio/vue": "1.0.0",
+    "@wysio/react": "1.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

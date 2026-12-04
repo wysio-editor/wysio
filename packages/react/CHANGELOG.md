@@ -1,5 +1,17 @@
 # @wysio/react
 
+## 1.0.0
+
+The first stable release of `<WysioEditor>` for React 18 and 19:
+
+- controlled (`value` + `onChange`) or uncontrolled (`defaultValue`);
+- props for the format, toolbar, plugins, locale, placeholder, `editable`, `id`, `minHeight`, `attributes`, `className` and any other editor option;
+- `onReady`, `onFocus`, `onBlur` and `onError`, and the editor through `ref`.
+
+It works in StrictMode. Values the editor reported coming back late never reset the cursor. See [`API.md`](https://github.com/wysio-editor/wysio/blob/main/API.md) for what 1.x keeps stable.
+
+The versions below are the pre-releases that led up to 1.0.0.
+
 ## 1.0.0-rc.0
 
 ### Major Changes
