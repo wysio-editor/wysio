@@ -1,5 +1,24 @@
 # wysio
 
+## 0.2.0-alpha.7
+
+### Minor Changes
+
+- 51886e3: Preparing the 1.0 API (see API.md, which lists what 1.0 keeps stable):
+
+  - `highlightTextColor()` is exported (the readable text colour for a highlight background).
+  - `fitCount` is no longer exported: it was an internal toolbar helper.
+  - `ToolbarButton.popover` is documented as internal to the built-in items.
+
+- 22876f8: Form fields:
+
+  - New `attributes` option and `editor.setAttributes()` for extra attributes on the editing area, such as `aria-invalid` and `aria-describedby` for validation errors. `@wysio/vue` and `@wysio/react` get an `attributes` prop that applies changes without recreating the editor.
+  - `<wysio-editor>`: an `options` attribute (JSON) for any other option; a `<label for>` or wrapping `<label>` names the editor and focuses it; `focus()` focuses the editing area; new `ready` and `error` events.
+
+### Patch Changes
+
+- e091b7c: Security: `formatHTML()` parsed its input with `innerHTML` in the page, so event handlers in untrusted HTML (`<img onerror>`) ran. It now parses in an inert document. The editor itself only passed it its own sanitised output and was not affected. Text directly inside containers is now escaped in the output.
+
 ## 0.2.0-alpha.6
 
 ### Patch Changes
