@@ -65,6 +65,7 @@ export {
   activeColor,
   DEFAULT_HIGHLIGHT_COLORS,
   DEFAULT_TEXT_COLORS,
+  highlightTextColor,
   normalizeColor,
   paletteCSS,
   removeColorMark,

@@ -1,0 +1,96 @@
+import * as wysio from '../src';
+import * as markdown from '../src/markdown';
+
+/**
+ * The public runtime API (API.md, section 2). Adding an export is a minor change: add it
+ * here and to API.md. Removing or renaming one breaks users: that needs a major version.
+ */
+describe('public exports', () => {
+  it('wysio', () => {
+    expect(Object.keys(wysio).sort()).toEqual([
+      'ALIGNMENTS',
+      'DEFAULT_HIGHLIGHT_COLORS',
+      'DEFAULT_IMAGE_TYPES',
+      'DEFAULT_TEXT_COLORS',
+      'Editor',
+      'FORMATTING_ATTRIBUTES',
+      'IMAGE_ALIGNMENTS',
+      'MAX_TABLE_SIZE',
+      'activeColor',
+      'alignment',
+      'autoInit',
+      'availableLocales',
+      'base',
+      'blockquote',
+      'bold',
+      'cleanPastedHTML',
+      'clearFormatting',
+      'clearFormattingPlugin',
+      'code',
+      'createEditor',
+      'createTable',
+      'defaultMessages',
+      'defaultPlugins',
+      'defaultToolbar',
+      'definePlugin',
+      'defineWysioElement',
+      'findAncestor',
+      'formatHTML',
+      'fr',
+      'getEditor',
+      'getMarkRange',
+      'hardBreak',
+      'heading',
+      'highlight',
+      'highlightTextColor',
+      'history',
+      'horizontalRule',
+      'image',
+      'insertImage',
+      'insertTable',
+      'isAlignmentActive',
+      'isMarkActive',
+      'italic',
+      'link',
+      'lists',
+      'nl',
+      'normalizeColor',
+      'openAlignmentMenu',
+      'openImageDialog',
+      'openLinkDialog',
+      'openTableMenu',
+      'paletteCSS',
+      'paste',
+      'placeholder',
+      'registerLocale',
+      'registerPlugin',
+      'removeColorMark',
+      'removeImage',
+      'removeLink',
+      'sanitizeImageUrl',
+      'sanitizeUrl',
+      'setAlignment',
+      'setColorMark',
+      'setLink',
+      'source',
+      'strike',
+      'table',
+      'textColor',
+      'toggleHeaderRow',
+      'toggleList',
+      'toggleSourceView',
+      'toggleWrap',
+      'underline',
+      'uploadImages',
+      'version',
+    ]);
+  });
+
+  it('wysio/markdown', () => {
+    expect(Object.keys(markdown).sort()).toEqual([
+      'markdown',
+      'parseMarkdown',
+      'serializeMarkdown',
+    ]);
+  });
+});

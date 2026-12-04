@@ -27,7 +27,7 @@ export { nl } from './locales/nl';
 export { fr } from './locales/fr';
 export { sanitizeImageUrl, sanitizeUrl } from './url';
 export { formatHTML } from './format-html';
-export { fitCount, type ToolbarMode } from './toolbar/toolbar';
+export type { ToolbarMode } from './toolbar/toolbar';
 export { isMarkActive, findAncestor, getMarkRange, toggleList, toggleWrap } from './commands';
 export * from './plugins';
 export { defineWysioElement, type WysioEditorElement } from './web-component';

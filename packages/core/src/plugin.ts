@@ -35,8 +35,10 @@ export interface ToolbarButton extends ToolbarItemBase {
   /** When given, the button is a toggle and reflects this state through `aria-pressed`. */
   isActive?: (state: EditorState) => boolean;
   /**
-   * Key of the popover this button opens (see `getPopover`). The button then gets
-   * `aria-haspopup="dialog"` and an `aria-expanded` that follows the popover.
+   * Key of the popover this button opens. The button then gets `aria-haspopup="dialog"`
+   * and an `aria-expanded` that follows the popover.
+   *
+   * @internal For the built-in items; not covered by semver (see API.md).
    */
   popover?: string;
   /** Show a dropdown caret (for buttons that open a chooser). */

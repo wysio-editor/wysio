@@ -1,5 +1,6 @@
 import { TextSelection } from 'prosemirror-state';
-import { definePlugin, fitCount } from '../src';
+import { definePlugin } from '../src';
+import { fitCount } from '../src/toolbar/toolbar';
 import { mount } from './helpers';
 
 /** jsdom has no layout: give elements a fixed geometry and drive ResizeObserver by hand. */
