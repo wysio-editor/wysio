@@ -3,10 +3,12 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["vite/client"],
+    "jsx": "react-jsx",
     "paths": {
       "wysio": ["../../packages/core/src/index.ts"],
       "wysio/markdown": ["../../packages/core/src/markdown/index.ts"],
-      "@wysio/vue": ["../../packages/vue/src/index.ts"]
+      "@wysio/vue": ["../../packages/vue/src/index.ts"],
+      "@wysio/react": ["../../packages/react/src/index.ts"]
     }
   },
   "include": ["src", "vite.config.ts", "../../packages/core/src/env.d.ts"]

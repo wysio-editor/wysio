@@ -11,10 +11,15 @@
   },
   "dependencies": {
     "wysio": "0.2.0-alpha.6",
-    "@wysio/vue": "0.1.0-alpha.2"
+    "@wysio/vue": "0.1.0-alpha.2",
+    "@wysio/react": "0.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.1",
-    "vue": "^3.5.46"
+    "vue": "^3.5.46",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
   }
 }
