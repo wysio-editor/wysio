@@ -18,8 +18,8 @@ Differentiators: MIT license (TinyMCE and CKEditor free tiers are GPL), flat pri
 
 | What | Name | Status |
 | --- | --- | --- |
-| npm package (core) | `wysio` | Placeholder 0.0.1 published |
-| npm package (alias) | `wysio-editor` | Placeholder 0.0.1 published |
+| npm package (core) | `wysio` | 1.0.0 published (2026-12-04) |
+| npm package (alias) | `wysio-editor` | Placeholder 0.0.1, deprecated with a pointer to `wysio` |
 | npm scope | `@wysio` (org) | Created; for `@wysio/vue`, `@wysio/react`, `@wysio/pro` etc. |
 | Packagist | `wysio/laravel` | Published v0.0.1, auto-update webhook set |
 | GitHub org | `wysio-editor` | Repos: `wysio` (this monorepo, public), `laravel` (public), `website` (private) |
@@ -68,7 +68,7 @@ Pro (later, separate private package, never locked code inside the free bundle):
 
 1. **Core engine** (about 3 weeks): monorepo, ProseMirror schema, toolbar, basic formatting. **Completed.**
 2. **Free MVP** (about 8 weeks): free plugins, clean paste, Vue + Laravel wrappers; replace TinyMCE in Rens's own projects. Gate: running in his own production projects. **Completed.**
-3. **Public launch** (about 6 weeks): docs site, playground, npm + Packagist releases, React wrapper. Gate: outside users asking for features. ← **we are here**
+3. **Public launch** (about 6 weeks): docs site, playground, npm + Packagist releases, React wrapper. Gate: outside users asking for features. ← **we are here** (1.0.0 released 2026-12-04; docs site and playground in progress)
 4. **Pro + shop** (about 8 weeks): first Pro plugins, license service, customer portal, payments. Gate: first paying customer.
 
 ## Phase 1: core engine (completed)
@@ -151,16 +151,19 @@ Not in phase 1: tables, images, paste handling beyond ProseMirror defaults, Vue/
 
 ## Phase 3: Public launch (current)
 
-Goal: a 1.0.0 that outside developers can find, try and rely on.
+Goal: a 1.0.0 that outside developers can find, try and rely on. Gate: outside users asking for features.
 
-Done: `wysio` and `laravel` repos public; trademark check.
+**1.0.0 released on 2026-12-04:** `wysio`, `@wysio/vue`, `@wysio/react` 1.0.0 on npm; `wysio/laravel` 1.0.0 on Packagist. Running in Indigo. What 1.x keeps stable is in `API.md` (here and in wysio-laravel); `test/stored-content.test.ts` and `test/exports.test.ts` enforce it, and the wysio-laravel parity fixtures enforce `getHTML()` ↔ `Wysio::sanitize()`.
 
-1. **`@wysio/react`** (`packages/react`): same shape as `@wysio/vue`. Controlled `value` + `onChange`, `format`, `toolbar`, `plugins`, `locale`, `placeholder`, `editable`, `id`, `minHeight`, `options`; `onReady`, `onFocus`, `onBlur`, `onError`; the editor instance via `ref`. Only call `setContent` when the value differs from the editor's (no cursor jumps). `react` / `react-dom` as peerDependencies (`^18 || ^19`), StrictMode-safe, a React page in `apps/demo`, tests with Testing Library and E2E.
-2. **API freeze for 1.0**: review and document what 1.0 promises not to break: stored HTML (classes, elements) and JSON schema, `EditorOptions`, the plugin API, `--wysio-*` variables and CSS classes, web component attributes/events, and `getHTML()` ↔ `Wysio::sanitize()` parity (fixtures in wysio-laravel `tests/fixtures`).
-3. **Docs site and playground** (in the `website` repo): getting started per framework, options reference, plugins, theming, Laravel guide, migrating from TinyMCE.
-4. **Quality**: mobile/touch pass (toolbar, popovers, selection), a security review of `getHTML()`, paste and the sanitiser.
-5. **Release mechanics**: exit Changesets pre mode, release `wysio@1.0.0`, `@wysio/vue@1.0.0`, `@wysio/react@1.0.0` and `wysio/laravel` 1.0.0; point the `wysio-editor` alias package at `wysio`; keep `latest` on the stable releases.
-6. **Laravel**: image upload endpoint (deferred from phase 2), then Livewire binding and Filament field (v1.x).
+Done: repos public; trademark check; `@wysio/react`; API freeze (`API.md`); form-field options (`id`, `minHeight`, `attributes`); security review (`formatHTML` fix); mobile E2E (iPhone/Pixel projects); 1.0.0 release; `wysio-editor` deprecated.
+
+Still open in phase 3:
+
+1. **Docs site and playground**, in the `website` repo. `WEBSITE-NOTES.md` (local, untracked) was handed over with the editor-side details.
+2. **Manual check on real phones**: on-screen keyboard over popovers, iOS selection handles, paste, autocorrect. Emulation can't cover these.
+3. **Laravel 1.x**: image upload endpoint (deferred from phase 2), then Livewire binding and Filament field.
+
+Rules for 1.x: follow semver per `API.md`. Anything listed there only changes in a major version. New features are minor releases, and fixes are patch releases. Releasing is described in `RELEASING.md`.
 
 ## Phase 2: Free MVP (completed)
 
