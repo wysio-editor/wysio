@@ -37,3 +37,14 @@ test('switches to source view, edits HTML and switches back', async ({ page }) =
   await expect(content(page).locator('em')).toHaveText('here');
   await expect(content(page).locator('script')).toHaveCount(0);
 });
+
+test('formatHTML never runs handlers in untrusted input', async ({ page }) => {
+  await page.goto('/');
+  const ran = await page.evaluate(async () => {
+    const w = window as unknown as { formatHTML(h: string): string; __ran?: boolean };
+    w.formatHTML('<p><img src="/does-not-exist.png" onerror="window.__ran = true"></p>');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return w.__ran ?? false;
+  });
+  expect(ran).toBe(false);
+});

@@ -34,14 +34,25 @@ function openTag(el: Element): string {
   return close === -1 ? shallow : shallow.slice(0, close);
 }
 
+const escapeText = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\u00a0/g, '&nbsp;');
+
 /**
  * Pretty-prints editor HTML for the source view: one block per line, children of
  * lists, quotes and tables indented. Inline content is left untouched, so the
  * result parses back to the same document.
+ *
+ * The HTML is parsed in an inert document (no scripts run, no resources load), so
+ * this is safe for untrusted input; it does not sanitise it, though: the output keeps
+ * whatever the input had. Use the editor (`setContent` + `getHTML`) for that.
  */
 export function formatHTML(html: string, indent = '  ', doc: Document = document): string {
-  const container = doc.createElement('div');
-  container.innerHTML = html;
+  const Parser = doc.defaultView?.DOMParser ?? globalThis.DOMParser;
+  const container = new Parser().parseFromString(html, 'text/html').body;
   const lines: string[] = [];
 
   const print = (node: Node, depth: number) => {
@@ -49,7 +60,7 @@ export function formatHTML(html: string, indent = '  ', doc: Document = document
     if (node.nodeType === Node.TEXT_NODE) {
       const text = (node.textContent ?? '').trim();
       // Text directly inside a container (unusual in editor output): keep it.
-      if (text) lines.push(pad + (node as Text).data.trim());
+      if (text) lines.push(pad + escapeText((node as Text).data.trim()));
       return;
     }
     if (node.nodeType !== Node.ELEMENT_NODE) return;

@@ -1,4 +1,5 @@
 import {
+  formatHTML,
   autoInit,
   createEditor,
   defaultToolbar,
@@ -64,7 +65,7 @@ function mountEditor(locale: string, content: Content) {
     onChange: render,
   });
   // Exposed for debugging and e2e tests.
-  Object.assign(window, { editor });
+  Object.assign(window, { editor, formatHTML });
   render();
 }
 
