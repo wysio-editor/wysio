@@ -307,6 +307,8 @@ describe('attributes', () => {
         role: 'ignored',
         contenteditable: 'false',
         'aria-label': 'ignored',
+        onfocus: 'alert(1)',
+        OnClick: 'alert(1)',
       },
     });
     const dom = editor.view.dom;
@@ -319,6 +321,8 @@ describe('attributes', () => {
     expect(dom.getAttribute('role')).toBe('textbox');
     expect(dom.getAttribute('contenteditable')).toBe('true');
     expect(dom.getAttribute('aria-label')).toBe('Rich text editor');
+    expect(dom.hasAttribute('onfocus')).toBe(false);
+    expect(dom.hasAttribute('onclick')).toBe(false);
   });
 
   it('changes and removes them with setAttributes()', () => {

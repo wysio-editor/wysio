@@ -88,7 +88,7 @@ It skips elements that already have an editor (safe to call again after the page
 
 `minHeight` sets the editing area's minimum height: pixels or a CSS length (`'20rem'`, default `10rem`). It sets `--wysio-min-height`, which can also come from an ancestor (`<div style="--wysio-min-height: 400px">`). The editor grows with its content.
 
-`attributes` adds attributes to the editing area, for example an error state: `attributes: { 'aria-invalid': 'true', 'aria-describedby': 'body-error' }`. Change them later with `editor.setAttributes({ 'aria-invalid': null })` (`null` removes one). `class` is added to the editor's own; `id`, `role`, `contenteditable` and the accessible name have their own options and are ignored there.
+`attributes` adds attributes to the editing area, for example an error state: `attributes: { 'aria-invalid': 'true', 'aria-describedby': 'body-error' }`. Change them later with `editor.setAttributes({ 'aria-invalid': null })` (`null` removes one). `class` is added to the editor's own; `id`, `role`, `contenteditable` and the accessible name have their own options and are ignored there, and event handlers (`on…`) are never set.
 
 ### Web component
 

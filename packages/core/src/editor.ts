@@ -494,7 +494,10 @@ export class Editor {
     this.view.setProps({ attributes: () => this.contentAttributes() });
   }
 
-  /** Attributes with their own options (or set by the editor) can't be changed through `attributes`. */
+  /**
+   * Attributes with their own options (or set by the editor) can't be changed through
+   * `attributes`, and event handlers (`on…`) are never set.
+   */
   private static allowedAttributes(attributes: Record<string, string>): Record<string, string> {
     const reserved = [
       'id',
@@ -506,7 +509,11 @@ export class Editor {
     ];
     return Object.fromEntries(
       Object.entries(attributes).filter(
-        ([name, value]) => typeof value === 'string' && !reserved.includes(name.toLowerCase()),
+        ([name, value]) =>
+          typeof value === 'string' &&
+          !reserved.includes(name.toLowerCase()) &&
+          // Event handlers never: options can come from JSON in the page (data-wysio-options).
+          !/^on/i.test(name),
       ),
     );
   }
