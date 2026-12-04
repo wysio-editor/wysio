@@ -105,6 +105,13 @@ export interface EditorOptions {
    */
   id?: string;
   /**
+   * Extra attributes for the editing area, e.g. `{ 'aria-invalid': 'true',
+   * 'aria-describedby': 'body-error', spellcheck: 'false' }`. `class` is added to the
+   * editor's own; `id`, `role`, `contenteditable` and the accessible name have their own
+   * options and are ignored here. Change them later with `setAttributes()`.
+   */
+  attributes?: Record<string, string>;
+  /**
    * Minimum height of the editing area: pixels, or any CSS length (`'20rem'`). Same as
    * setting `--wysio-min-height` on the editor or an ancestor. Default `10rem`.
    */
@@ -180,6 +187,9 @@ export class Editor {
   private destroyed = false;
   /** Ids `<label for>` can point at: the `id` option and a textarea target's id. */
   private readonly labelIds: string[] = [];
+  /** The editing area's own attributes, and the extra ones from `attributes` / `setAttributes()`. */
+  private readonly baseAttributes: Record<string, string>;
+  private extraAttributes: Record<string, string> = {};
 
   constructor(target: HTMLElement | string, options: EditorOptions = {}) {
     const element =
@@ -226,21 +236,23 @@ export class Editor {
     const id = options.id || `wysio-${++editorCount}`;
     this.labelIds = [id, this.textarea?.id].filter((v): v is string => !!v);
     const labelledby = options.ariaLabel ? undefined : options.ariaLabelledby || this.labelLinks();
+    this.baseAttributes = {
+      id,
+      class: 'wysio-content',
+      role: 'textbox',
+      'aria-multiline': 'true',
+      ...(labelledby
+        ? { 'aria-labelledby': labelledby }
+        : { 'aria-label': options.ariaLabel ?? this.t('editor') }),
+    };
+    this.extraAttributes = Editor.allowedAttributes(options.attributes ?? {});
     this.view = new EditorView(mount, {
       state: EditorState.create({
         doc: this.parseContent(initial, initialFormat),
         plugins: this.createProseMirrorPlugins(ctx),
       }),
       editable: () => this.editable,
-      attributes: {
-        id,
-        class: 'wysio-content',
-        role: 'textbox',
-        'aria-multiline': 'true',
-        ...(labelledby
-          ? { 'aria-labelledby': labelledby }
-          : { 'aria-label': options.ariaLabel ?? this.t('editor') }),
-      },
+      attributes: () => this.contentAttributes(),
       dispatchTransaction: (tr) => this.dispatch(tr),
       handleDOMEvents: {
         focus: (_view, event) => {
@@ -465,6 +477,54 @@ export class Editor {
       this.emitter.emit('change', this);
       this.options.onChange?.(this);
     }
+  }
+
+  /**
+   * Sets or removes (`null`) extra attributes on the editing area, e.g. after validation:
+   * `setAttributes({ 'aria-invalid': 'true', 'aria-describedby': 'body-error' })`.
+   * Same rules as the `attributes` option.
+   */
+  setAttributes(attributes: Record<string, string | null>): void {
+    if (this.destroyed) return;
+    const merged = { ...this.extraAttributes, ...attributes };
+    const next = Object.fromEntries(
+      Object.entries(merged).filter((entry): entry is [string, string] => entry[1] !== null),
+    );
+    this.extraAttributes = Editor.allowedAttributes(next);
+    this.view.setProps({ attributes: () => this.contentAttributes() });
+  }
+
+  /**
+   * Attributes with their own options (or set by the editor) can't be changed through
+   * `attributes`, and event handlers (`on…`) are never set.
+   */
+  private static allowedAttributes(attributes: Record<string, string>): Record<string, string> {
+    const reserved = [
+      'id',
+      'role',
+      'contenteditable',
+      'aria-multiline',
+      'aria-label',
+      'aria-labelledby',
+    ];
+    return Object.fromEntries(
+      Object.entries(attributes).filter(
+        ([name, value]) =>
+          typeof value === 'string' &&
+          !reserved.includes(name.toLowerCase()) &&
+          // Event handlers never: options can come from JSON in the page (data-wysio-options).
+          !/^on/i.test(name),
+      ),
+    );
+  }
+
+  private contentAttributes(): Record<string, string> {
+    const extra = this.extraAttributes;
+    return {
+      ...extra,
+      ...this.baseAttributes,
+      class: extra.class ? `wysio-content ${extra.class}` : 'wysio-content',
+    };
   }
 
   setEditable(editable: boolean): void {

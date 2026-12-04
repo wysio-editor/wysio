@@ -72,6 +72,8 @@ Server-rendered pages can use `autoInit()`, which turns every `[data-wysio]` ele
 </script>
 ```
 
+It skips elements that already have an editor (safe to call again after the page changes), logs and skips elements it cannot set up, and `getEditor(element)` returns an element's editor. Plugins can be named in JSON once registered with `registerPlugin(name, factory)`; importing `wysio/markdown` (or using `wysio.full.iife.js`) registers `markdown`.
+
 #### Labels and size
 
 ```html
@@ -86,7 +88,7 @@ Server-rendered pages can use `autoInit()`, which turns every `[data-wysio]` ele
 
 `minHeight` sets the editing area's minimum height: pixels or a CSS length (`'20rem'`, default `10rem`). It sets `--wysio-min-height`, which can also come from an ancestor (`<div style="--wysio-min-height: 400px">`). The editor grows with its content.
 
-It skips elements that already have an editor (safe to call again after the page changes), logs and skips elements it cannot set up, and `getEditor(element)` returns an element's editor. Plugins can be named in JSON once registered with `registerPlugin(name, factory)`; importing `wysio/markdown` (or using `wysio.full.iife.js`) registers `markdown`.
+`attributes` adds attributes to the editing area, for example an error state: `attributes: { 'aria-invalid': 'true', 'aria-describedby': 'body-error' }`. Change them later with `editor.setAttributes({ 'aria-invalid': null })` (`null` removes one). `class` is added to the editor's own; `id`, `role`, `contenteditable` and the accessible name have their own options and are ignored there, and event handlers (`on…`) are never set.
 
 ### Web component
 
@@ -101,7 +103,9 @@ defineWysioElement(); // registers <wysio-editor>
 </form>
 ```
 
-It is form-associated (with a hidden input as fallback in browsers without `ElementInternals`), has a `value` property in its `format` attribute's format, takes `name`, `format`, `locale`, `plugins`, `placeholder`, `toolbar`, `readonly` and `disabled` attributes, and fires `change`. The CDN builds (`wysio.iife.js`, or `wysio.full.iife.js` with Markdown) register it automatically and expose `window.Wysio`.
+It is form-associated (with a hidden input as fallback in browsers without `ElementInternals`), has a `value` property in its `format` attribute's format, and takes `name`, `format`, `locale`, `plugins`, `placeholder`, `toolbar`, `aria-label`, `readonly` and `disabled` attributes. Any other option goes in the `options` attribute as JSON (`options='{"minHeight":300,"sticky":true}'`); the attributes above win over it.
+
+A `<label for>` pointing at the element (or a `<label>` around it) names the editor, and clicking it focuses the editing area, as does `element.focus()`. It fires `change` (bubbles), `ready` (`event.detail.editor`) and `error` (`event.detail.error`, `event.detail.info`, e.g. a failed upload). The CDN builds (`wysio.iife.js`, or `wysio.full.iife.js` with Markdown) register it automatically and expose `window.Wysio`.
 
 ### Images
 

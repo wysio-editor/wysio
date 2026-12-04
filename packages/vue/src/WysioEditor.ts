@@ -43,6 +43,16 @@ export function sameConfig(a: unknown, b: unknown): boolean {
   return false;
 }
 
+/** What setAttributes() needs to go from one attributes object to the next. */
+function attributeChanges(
+  previous: Record<string, string> | undefined,
+  next: Record<string, string> | undefined,
+): Record<string, string | null> {
+  const changes: Record<string, string | null> = { ...next };
+  for (const name of Object.keys(previous ?? {})) if (!(name in (next ?? {}))) changes[name] = null;
+  return changes;
+}
+
 /** v-model value: a string in `format`, or a ProseMirror JSON object when `format` is `json`. */
 export type WysioModelValue = string | JSONContent;
 
@@ -78,6 +88,11 @@ export const WysioEditor = defineComponent({
     id: { type: String, default: undefined },
     /** Minimum height of the editing area: pixels, or a CSS length such as `'20rem'`. */
     minHeight: { type: [Number, String] as PropType<number | string>, default: undefined },
+    /**
+     * Extra attributes for the editing area, e.g. `{ 'aria-invalid': 'true',
+     * 'aria-describedby': 'body-error' }`. Applied without recreating the editor.
+     */
+    attributes: { type: Object as PropType<Record<string, string>>, default: undefined },
     /** Any other `createEditor` options. Props above take precedence. */
     options: { type: Object as PropType<EditorOptions>, default: () => ({}) },
   },
@@ -118,6 +133,7 @@ export const WysioEditor = defineComponent({
         editable: props.editable,
         id: props.id ?? props.options.id,
         minHeight: props.minHeight ?? props.options.minHeight,
+        attributes: { ...props.options.attributes, ...props.attributes },
       });
       ed.on('change', () => emit('update:modelValue', valueOf(ed)));
       ed.on('focus', (_e, event) => emit('focus', event));
@@ -148,6 +164,15 @@ export const WysioEditor = defineComponent({
     watch(
       () => props.editable,
       (editable) => editor.value?.setEditable(editable),
+    );
+
+    watch(
+      () => props.attributes,
+      (next, previous) => {
+        if (!editor.value || sameConfig(next, previous)) return;
+        editor.value.setAttributes(attributeChanges(previous, next));
+      },
+      { deep: true },
     );
 
     // These are fixed when an editor is created: recreate it, keeping the content, but

@@ -42,6 +42,16 @@ export function sameConfig(a: unknown, b: unknown): boolean {
   return false;
 }
 
+/** What setAttributes() needs to go from one attributes object to the next. */
+function attributeChanges(
+  previous: Record<string, string> | undefined,
+  next: Record<string, string> | undefined,
+): Record<string, string | null> {
+  const changes: Record<string, string | null> = { ...next };
+  for (const name of Object.keys(previous ?? {})) if (!(name in (next ?? {}))) changes[name] = null;
+  return changes;
+}
+
 /** The value: a string in `format`, or a ProseMirror JSON object when `format` is `json`. */
 export type WysioValue = string | JSONContent;
 
@@ -67,6 +77,11 @@ export interface WysioEditorProps {
   id?: string;
   /** Minimum height of the editing area: pixels, or a CSS length such as `'20rem'`. */
   minHeight?: number | string;
+  /**
+   * Extra attributes for the editing area, e.g. `{ 'aria-invalid': 'true',
+   * 'aria-describedby': 'body-error' }`. Applied without recreating the editor.
+   */
+  attributes?: Record<string, string>;
   /** Any other `createEditor` options. The props above take precedence. */
   options?: EditorOptions;
   /** Class names for the wrapper element (`wysio-react`). */
@@ -113,6 +128,8 @@ function WysioEditorInner(props: WysioEditorProps, ref: ForwardedRef<Editor | nu
   // effects after paint, so while typing fast a render can carry an older reported value
   // than the editor now has: that is an echo, not an outside change.
   const pending = useRef<WysioValue[]>([]);
+  // The `attributes` prop as last applied to the editor.
+  const appliedAttributes = useRef<Record<string, string> | undefined>(undefined);
 
   useImperativeHandle<Editor | null, Editor | null>(ref, () => editor, [editor]);
 
@@ -147,7 +164,9 @@ function WysioEditorInner(props: WysioEditorProps, ref: ForwardedRef<Editor | nu
       editable: p.editable ?? true,
       id: p.id ?? options.id,
       minHeight: p.minHeight ?? options.minHeight,
+      attributes: { ...options.attributes, ...p.attributes },
     });
+    appliedAttributes.current = p.attributes;
     pending.current = [];
     ed.on('change', () => {
       const next = valueOf(ed, format);
@@ -189,6 +208,13 @@ function WysioEditorInner(props: WysioEditorProps, ref: ForwardedRef<Editor | nu
   useEffect(() => {
     editor?.setEditable(editable);
   }, [editor, editable]);
+
+  const { attributes } = props;
+  useEffect(() => {
+    if (!editor || sameConfig(appliedAttributes.current, attributes)) return;
+    editor.setAttributes(attributeChanges(appliedAttributes.current, attributes));
+    appliedAttributes.current = attributes;
+  }, [editor, attributes]);
 
   const className = props.className ? `wysio-react ${props.className}` : 'wysio-react';
   // The editor owns the inner element (it adds the `wysio` class and its own children),

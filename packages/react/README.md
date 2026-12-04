@@ -50,6 +50,7 @@ export function PostForm() {
 | `placeholder`  | `string`                                                                                                                           |                     |
 | `id`           | id of the editing area, so `<label htmlFor>` names and focuses it                                                                  |                     |
 | `minHeight`    | pixels or a CSS length (`'20rem'`)                                                                                                 | `10rem`             |
+| `attributes`   | extra attributes for the editing area, e.g. `{ 'aria-invalid': 'true', 'aria-describedby': 'body-error' }`; applied live           |                     |
 | `editable`     | `boolean`                                                                                                                          | `true`              |
 | `options`      | any other `createEditor` option from the [`wysio` README](https://www.npmjs.com/package/wysio) (`upload`, `sticky`, `messages`, …) | `{}`                |
 | `className`    | class names for the wrapper (`.wysio-react`)                                                                                       |                     |
@@ -58,7 +59,7 @@ export function PostForm() {
 | `onBlur`       | `(event, editor) => void`                                                                                                          |                     |
 | `onError`      | `(error, { source, file }) => void`, e.g. a failed upload                                                                          |                     |
 
-`editable` applies immediately. Changing `toolbar`, `plugins`, `locale`, `format`, `placeholder`, `id`, `minHeight` or `options` recreates the editor and keeps its content (`onReady` is called again). Inline arrays and objects are fine: only real changes count. Define functions such as `upload` outside the component (or with `useCallback`), since a new function counts as a change. The callbacks (`onChange`, `onFocus`, …) can change freely.
+`editable` and `attributes` apply immediately. Changing `toolbar`, `plugins`, `locale`, `format`, `placeholder`, `id`, `minHeight` or `options` recreates the editor and keeps its content (`onReady` is called again). Inline arrays and objects are fine: only real changes count. Define functions such as `upload` outside the component (or with `useCallback`), since a new function counts as a change. The callbacks (`onChange`, `onFocus`, …) can change freely.
 
 A controlled `value` only replaces the editor content when it is an outside change. The values the editor reported through `onChange` coming back (also an older one, while typing faster than React renders) never reset the cursor.
 
