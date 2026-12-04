@@ -278,6 +278,113 @@ const body = ref('<p>Hello</p>');
 
 Not in phase 2: React wrapper (phase 3), Livewire/Filament (later), any Pro feature (Word paste, merged cells, media manager, mentions, etc.).
 
+## Phase 4: Pro + shop (next)
+
+Status: **draft plan (2026-12-04), to review with Rens.** Decisions marked **Decide** are his. The rest is a proposal that follows the key decisions above and the initial analysis.
+
+Goal: the first paying customer (the roadmap gate). Concretely: a developer can buy Pro on the website, install the Pro packages with their licence, use the first Pro plugins in their app, and manage the licence in the customer portal. Time box: about 8 weeks.
+
+### Principles
+
+- **Pro is never inside the free packages.** It lives in a separate private repository and package(s). The free packages get no licence code, no Pro hooks named "pro", and no feature flags.
+- **Pro builds only on the public 1.x API** (`API.md`). When Pro needs something core doesn't offer (for example the popover UI, now internal), it is added to core as a normal public 1.x minor feature, listed in `API.md`, and useful to any plugin author.
+- **Never break the editor.** A missing, invalid, expired or wrong-domain key shows a small, dismissible notice in the editor and logs once to the console. Every Pro feature keeps working. No phone-home, no network calls.
+- **Content written with Pro degrades gracefully without it.** The free editor and the free sanitiser keep the content readable: Pro-only attributes are dropped, and the text and structure remain. Each Pro plugin documents what it adds to stored content. New stored formats follow the same stability rules as `API.md`.
+- **Light enforcement.** Any JavaScript check can be removed. The value is updates, support and convenience, not DRM.
+
+### 1. Pro repository and packages
+
+- New private repo `wysio-editor/pro` (npm workspaces + Changesets, same tooling and CI as this repo, including the CI matrix lesson: watch CI on every PR).
+- npm: `@wysio/pro`, one package containing all Pro plugins as separate entry points (`@wysio/pro/tables`, `@wysio/pro/paste`, …) plus `@wysio/pro/license`. Peer dependency `wysio@^1`. ESM only, plus an IIFE build for the Laravel/CDN route.
+- Composer: `wysio/laravel-pro`, a separate private package depending on `wysio/laravel:^1`. It adds Pro server parts (sanitiser additions for Pro output, the media manager backend, Livewire/Filament extras later).
+- **Decide:** the npm distribution.
+  - (a) The `@wysio` scope served from our own registry (Verdaccio, proxying npmjs for the free packages). Customers then add one `.npmrc` line for `@wysio`.
+  - (b) A separate scope for Pro (`@wysio-pro/*`) on our registry, so the free `@wysio/*` packages keep coming straight from npmjs.
+  - **Recommendation:** (b). A customer's registry outage or token problem can then never block installing the free packages.
+
+### 2. Licence keys
+
+- Format: a base64url JSON payload plus an ed25519 signature, prefixed `wysio_`. Payload fields:
+  - `v` (format version), `kid` (signing key id, for rotation), `lic` (licence id);
+  - `plan` (`project` | `unlimited` | `agency` | `lifetime`), `name` (licensee);
+  - `domains` (hostnames; wildcards like `*.example.com` allowed);
+  - `updatesUntil` (date), `issued`.
+- Verification in `@wysio/pro/license`: `verifyLicense(key, { hostname, buildDate })`, using the public keys embedded in the build.
+- **Valid** means the signature is correct, the hostname is in `domains`, and the build's release date is on or before `updatesUntil` (Laravel Nova style: versions released while the licence ran keep working forever).
+- `localhost`, `127.0.0.1`, `*.test`, `*.local` and `*.localhost` always count as valid, for development.
+- One call per page: `registerPro({ key })` (or a `license` option on the Pro plugins). It's a pure function, unit-tested with fixed test keys; the private key never enters the repo.
+- Signing happens in the website (licence service, section 4) with PHP's `sodium_crypto_sign_detached`. A PHP test and a JS test share fixture keys, so both sides stay compatible.
+
+### 3. First Pro plugins (in this order)
+
+| # | Plugin | Why first | Notes |
+| --- | --- | --- | --- |
+| 1 | **Advanced tables**: merge/split cells, column resizing, cell background from a palette, header column | Most asked-for gap versus TinyMCE; `prosemirror-tables` already supports merging and resizing | Stored: `colspan`/`rowspan` (already in the free schema), `colwidth` (already in JSON; HTML gets a `<colgroup>` or a width style; **Decide** the HTML form with the sanitiser in mind), cell colour as a `wysio-cell-*` class |
+| 2 | **Word / Google Docs paste with formatting** | TinyMCE migrators expect it; the free cleaner deliberately aims for "clean, not faithful" | Keeps lists with levels, tables with merged cells, alignment, palette-matched colours, images (with the upload adapter); fixture corpus like `test/fixtures/paste` |
+| 3 | **Slash commands** (`/` menu for blocks and inserts) | High perceived value, small surface | Needs a public popover/menu API in core (a 1.x minor addition) |
+| 4 | **Word and character count**, with an optional limit indicator | Small; useful next to the `maxLength` validation rule | — |
+
+Later batches, each when a paying customer asks:
+- the media manager (Laravel backend, built on the free upload endpoint planned for `wysio/laravel` 1.x);
+- mentions;
+- templates and snippets;
+- the accessibility checker;
+- export to PDF and Word;
+- Livewire and Filament extras;
+- white-label (hiding the notice and the branding).
+
+### 4. Licence service, customer portal and payments (website repo)
+
+These live in the Laravel website, not in this repo. The website's CLAUDE.md gets a copy of this section when work starts.
+
+- **Payments:** a merchant of record handles EU VAT. **Decide:** Paddle or Lemon Squeezy (compare fees, payout currency, Belgian business setup, the subscription API, and licence-key support we may not need).
+- **Checkout webhook:** on purchase or renewal, create or extend the licence, sign a key, and email it. On refund or chargeback, mark the licence revoked: registry access stops, and the key isn't renewed. Offline keys can't be revoked at runtime, and that's accepted.
+- **Portal** (signed-in customers):
+  - licences and their keys;
+  - domains: edit them, which issues a new key;
+  - registry tokens: npm `.npmrc` and Composer `auth.json` snippets, copy-paste ready;
+  - invoices (from the payment provider);
+  - renewal state.
+  - **Decide:** a Filament panel or Blade + Livewire pages in the site's own design. Recommendation: the site's own design, for one consistent product.
+- **Registry:** npm (Verdaccio, or a small Laravel endpoint serving tarballs) and Composer (Satis output served by the site). Both authenticate with the licence's registry token, and both stop serving new versions after `updatesUntil`.
+- **Signing keys:** stored as deployment secrets, never in git; `kid` allows rotation, and the public keys ship in `@wysio/pro`.
+
+### 5. Pricing and terms
+
+- Tiers from the key decisions, to validate:
+  - Per project ~€149/yr;
+  - Unlimited ~€299/yr;
+  - Agency/Business ~€799/yr, including white-label;
+  - optional lifetime launch offer, limited.
+- **Decide:**
+  - final prices and what "project" means: one production domain plus its staging domains, or a set number of domains;
+  - whether to offer a launch discount or a lifetime tier;
+  - renewal pricing.
+- **Decide:** EULA text, for Pro packages under a commercial licence. Needs proper legal wording, from a template or a lawyer, before the first sale. Also a refund policy (14 days is common for EU digital goods) and terms of service on the website.
+
+### 6. Order of work (8 weeks)
+
+1. **Weeks 1–2:**
+   - Pro repo, packages and CI;
+   - the licence key format with JS verification and PHP signing (shared test keys);
+   - core 1.x minor additions Pro needs: a public popover/menu API, plus anything advanced tables need.
+2. **Weeks 2–5:** Pro plugins 1–4, each with unit and E2E tests, docs, and the free-editor degradation documented. `wysio/laravel-pro` gets the sanitiser additions for Pro output, with parity fixtures like the free package.
+3. **Weeks 4–7:** website: payments, webhook, licence service, portal, registries, the pricing page and the EULA.
+4. **Week 8:**
+   - a private beta: Rens's own projects (Indigo), then a few invited users;
+   - fix what comes up;
+   - launch.
+   - Gate: the first paying customer.
+
+### Acceptance criteria for phase 4
+
+- Buying Pro on the website emails a key, and the portal shows it. Installing `@wysio/pro` and `wysio/laravel-pro` with the registry tokens works in a fresh Vue/Inertia app and a fresh Blade app.
+- A valid key shows no notice. An invalid, wrong-domain or expired key shows the notice and every feature keeps working. `localhost` and `*.test` never show it.
+- Each Pro plugin has unit tests, E2E tests in the three desktop browsers plus the phone projects, and docs.
+- Content made with Pro loads in the free editor without errors, and its text and structure survive.
+- `wysio/laravel-pro`'s sanitiser additions have parity fixtures against the editor with Pro plugins.
+- The free packages contain no Pro code (checked: a `grep` for licence or Pro code in the free `dist/` in CI).
+
 ## Conventions
 
 - Small, focused commits with clear messages; open a PR per feature when working in branches.
