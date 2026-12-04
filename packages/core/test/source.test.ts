@@ -18,6 +18,18 @@ function typeSource(el: HTMLElement, value: string) {
 const TOOLBAR = ['bold', 'heading', '|', 'source'];
 
 describe('formatHTML', () => {
+  it('prints untrusted markup as it is (not a sanitiser; e2e checks nothing runs)', () => {
+    expect(formatHTML('<p><img src="x" onerror="alert(1)"></p>')).toBe(
+      '<p><img src="x" onerror="alert(1)"></p>',
+    );
+  });
+
+  it('keeps text in containers escaped', () => {
+    expect(formatHTML('<blockquote>&lt;script&gt; &amp; <p>q</p></blockquote>')).toBe(
+      ['<blockquote>', '  &lt;script&gt; &amp;', '  <p>q</p>', '</blockquote>'].join('\n'),
+    );
+  });
+
   it('puts blocks on their own lines and indents nested blocks', () => {
     expect(
       formatHTML(
