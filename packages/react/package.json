@@ -1,0 +1,60 @@
+{
+  "name": "@wysio/react",
+  "version": "0.0.0",
+  "description": "React component for Wysio Editor, the ProseMirror-based WYSIWYG editor.",
+  "license": "MIT",
+  "author": "EveraertCooreman",
+  "homepage": "https://www.wysio-editor.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wysio-editor/wysio.git",
+    "directory": "packages/react"
+  },
+  "bugs": "https://github.com/wysio-editor/wysio/issues",
+  "keywords": [
+    "wysiwyg",
+    "editor",
+    "rich-text",
+    "prosemirror",
+    "react"
+  ],
+  "type": "module",
+  "main": "./dist/wysio-react.js",
+  "module": "./dist/wysio-react.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/wysio-react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "wysio": "^0.2.0-alpha.6"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

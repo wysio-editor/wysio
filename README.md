@@ -6,11 +6,12 @@ Website: https://www.wysio-editor.com
 
 ## Packages
 
-| Path            | npm          | Description                                  |
-| --------------- | ------------ | -------------------------------------------- |
-| `packages/core` | `wysio`      | Core editor + `<wysio-editor>` web component |
-| `packages/vue`  | `@wysio/vue` | Vue 3 component (`<WysioEditor v-model>`)    |
-| `apps/demo`     | (private)    | Vite demo for manual testing                 |
+| Path             | npm            | Description                                      |
+| ---------------- | -------------- | ------------------------------------------------ |
+| `packages/core`  | `wysio`        | Core editor + `<wysio-editor>` web component     |
+| `packages/vue`   | `@wysio/vue`   | Vue 3 component (`<WysioEditor v-model>`)        |
+| `packages/react` | `@wysio/react` | React component (`<WysioEditor value onChange>`) |
+| `apps/demo`      | (private)      | Vite demo for manual testing                     |
 
 ## Development
 

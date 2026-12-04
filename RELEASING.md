@@ -26,10 +26,10 @@ git switch main && git pull
 npm ci
 npm login                  # as everaertcooreman, the owner of wysio and @wysio
 npm run release            # builds, then `changeset publish`: asks for your 2FA code
-git push --follow-tags     # pushes the tags changeset created (wysio@…, @wysio/vue@…)
+git push --follow-tags     # pushes the tags changeset created (wysio@…, @wysio/vue@…, @wysio/react@…)
 ```
 
-`changeset publish` publishes only versions that are not on npm yet, in dependency order (`wysio` before `@wysio/vue`), with the `alpha` tag. Scoped packages are published with public access (`publishConfig.access`).
+`changeset publish` publishes only versions that are not on npm yet, in dependency order (`wysio` before `@wysio/vue` and `@wysio/react`), with the `alpha` tag. Scoped packages are published with public access (`publishConfig.access`).
 
 Check afterwards:
 
