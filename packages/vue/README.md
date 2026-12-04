@@ -2,7 +2,7 @@
 
 Vue 3 component for [Wysio Editor](https://www.wysio-editor.com). MIT licensed.
 
-> Under active development. Not ready for production use yet.
+> **Release candidate for 1.0.** The API is frozen: [API.md](https://github.com/wysio-editor/wysio/blob/main/API.md) lists what 1.x keeps stable.
 
 ```sh
 npm install @wysio/vue

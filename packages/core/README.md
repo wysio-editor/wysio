@@ -2,9 +2,7 @@
 
 Core package of [Wysio Editor](https://www.wysio-editor.com): a ProseMirror-based WYSIWYG editor. MIT licensed.
 
-> Under active development. Not ready for production use yet.
-
-> What 1.0 keeps stable (stored HTML and JSON, the JS API, CSS variables, the web component) is listed in [API.md](https://github.com/wysio-editor/wysio/blob/main/API.md).
+> **Release candidate for 1.0.** The API is frozen: [API.md](https://github.com/wysio-editor/wysio/blob/main/API.md) lists what 1.x keeps stable.
 
 ## Usage
 
@@ -143,7 +141,7 @@ All formatting is output as `wysio-*` classes (no inline styles), so stored HTML
 Wrap stored HTML in `.wysio-prose` and load `wysio/prose.css` (also on the CDN as `dist/prose.css`): the content typography, alignment, image and default palette rules, without the editor's chrome (padding, minimum height, toolbar). `style.css` already contains it.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wysio@alpha/dist/prose.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wysio@1/dist/prose.css" />
 <div class="wysio-prose">…stored HTML…</div>
 ```
 
