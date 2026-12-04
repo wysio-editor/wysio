@@ -1,6 +1,6 @@
 {
   "name": "@wysio/react",
-  "version": "1.0.0-rc.0",
+  "version": "1.0.0",
   "description": "React component for Wysio Editor, the ProseMirror-based WYSIWYG editor.",
   "license": "MIT",
   "author": "EveraertCooreman",
@@ -48,7 +48,7 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
-    "wysio": "^1.0.0-rc.0"
+    "wysio": "^1.0.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
