@@ -68,8 +68,8 @@ Pro (later, separate private package, never locked code inside the free bundle):
 
 1. **Core engine** (about 3 weeks): monorepo, ProseMirror schema, toolbar, basic formatting. **Completed.**
 2. **Free MVP** (about 8 weeks): free plugins, clean paste, Vue + Laravel wrappers; replace TinyMCE in Rens's own projects. Gate: running in his own production projects. **Completed.**
-3. **Public launch** (about 6 weeks): docs site, playground, npm + Packagist releases, React wrapper. Gate: outside users asking for features. ← **we are here** (1.0.0 released 2026-12-04; docs site and playground in progress)
-4. **Pro + shop** (about 8 weeks): first Pro plugins, license service, customer portal, payments. Gate: first paying customer.
+3. **Public launch** (about 6 weeks): docs site, playground, npm + Packagist releases, React wrapper. Gate: outside users asking for features. **Completed** (1.0.0 released 2026-12-04; Rens closed the phase. The docs site, playground and website launch continue in the `website` repo, in parallel with phase 4).
+4. **Pro + shop** (about 8 weeks): first Pro plugins, license service, customer portal, payments. Gate: first paying customer. ← **we are here** (not planned in detail yet)
 
 ## Phase 1: core engine (completed)
 
@@ -149,7 +149,7 @@ Vite page showing the editor, live HTML and JSON output panes, a dark-mode toggl
 
 Not in phase 1: tables, images, paste handling beyond ProseMirror defaults, Vue/React wrappers, Laravel package, Markdown output, Pro features.
 
-## Phase 3: Public launch (current)
+## Phase 3: Public launch (completed)
 
 Goal: a 1.0.0 that outside developers can find, try and rely on. Gate: outside users asking for features.
 
@@ -157,7 +157,7 @@ Goal: a 1.0.0 that outside developers can find, try and rely on. Gate: outside u
 
 Done: repos public; trademark check; `@wysio/react`; API freeze (`API.md`); form-field options (`id`, `minHeight`, `attributes`); security review (`formatHTML` fix); mobile E2E (iPhone/Pixel projects); 1.0.0 release; `wysio-editor` deprecated.
 
-Still open in phase 3:
+Carried over (not blocking; phase 3 is closed):
 
 1. **Docs site and playground**, in the `website` repo. `WEBSITE-NOTES.md` (local, untracked) was handed over with the editor-side details.
 2. **Manual check on real phones**: on-screen keyboard over popovers, iOS selection handles, paste, autocorrect. Emulation can't cover these.
