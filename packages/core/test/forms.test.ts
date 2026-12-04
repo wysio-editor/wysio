@@ -288,3 +288,54 @@ describe('labels and size', () => {
     expect(px.dom.style.getPropertyValue('--wysio-min-height')).toBe('');
   });
 });
+
+describe('attributes', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('adds extra attributes to the editing area, keeping its own', () => {
+    document.body.innerHTML = '<div id="ed"></div>';
+    const editor = createEditor('#ed', {
+      id: 'body',
+      attributes: {
+        'aria-invalid': 'true',
+        'aria-describedby': 'body-error',
+        spellcheck: 'false',
+        class: 'my-field',
+        id: 'ignored',
+        role: 'ignored',
+        contenteditable: 'false',
+        'aria-label': 'ignored',
+      },
+    });
+    const dom = editor.view.dom;
+    expect(dom.getAttribute('aria-invalid')).toBe('true');
+    expect(dom.getAttribute('aria-describedby')).toBe('body-error');
+    expect(dom.getAttribute('spellcheck')).toBe('false');
+    expect(dom.className).toContain('wysio-content');
+    expect(dom.className).toContain('my-field');
+    expect(dom.id).toBe('body');
+    expect(dom.getAttribute('role')).toBe('textbox');
+    expect(dom.getAttribute('contenteditable')).toBe('true');
+    expect(dom.getAttribute('aria-label')).toBe('Rich text editor');
+  });
+
+  it('changes and removes them with setAttributes()', () => {
+    document.body.innerHTML = '<div id="ed"></div>';
+    const editor = createEditor('#ed', { attributes: { spellcheck: 'false' } });
+    const dom = editor.view.dom;
+    editor.setAttributes({ 'aria-invalid': 'true', 'aria-describedby': 'err' });
+    expect(dom.getAttribute('aria-invalid')).toBe('true');
+    expect(dom.getAttribute('spellcheck')).toBe('false');
+
+    editor.setAttributes({ 'aria-invalid': null, 'aria-describedby': null, role: 'button' });
+    expect(dom.hasAttribute('aria-invalid')).toBe(false);
+    expect(dom.hasAttribute('aria-describedby')).toBe(false);
+    expect(dom.getAttribute('role')).toBe('textbox');
+    // Still there after the content changes (attributes are re-applied on every update).
+    type(editor, 'x');
+    expect(dom.getAttribute('spellcheck')).toBe('false');
+    expect(dom.hasAttribute('aria-invalid')).toBe(false);
+  });
+});

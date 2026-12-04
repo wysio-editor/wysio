@@ -183,6 +183,29 @@ describe('WysioEditor', () => {
     expect(ready).toHaveLength(1);
   });
 
+  it('applies attributes, and updates them without recreating the editor', () => {
+    const { ready, editor, rerender } = setup({
+      value: '<p>a</p>',
+      attributes: { spellcheck: 'false' },
+    });
+    const dom = editor().view.dom;
+    expect(dom.getAttribute('spellcheck')).toBe('false');
+    rerender({
+      value: '<p>a</p>',
+      attributes: { 'aria-invalid': 'true', 'aria-describedby': 'err' },
+    });
+    expect(dom.getAttribute('aria-invalid')).toBe('true');
+    expect(dom.hasAttribute('spellcheck')).toBe(false);
+    // Same content in a new object: nothing to do.
+    rerender({
+      value: '<p>a</p>',
+      attributes: { 'aria-invalid': 'true', 'aria-describedby': 'err' },
+    });
+    rerender({ value: '<p>a</p>' });
+    expect(dom.hasAttribute('aria-invalid')).toBe(false);
+    expect(ready).toHaveLength(1);
+  });
+
   it('passes options through, with props taking precedence', () => {
     const { editor } = setup({
       value: '<p>a</p>',

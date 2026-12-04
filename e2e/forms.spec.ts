@@ -36,3 +36,11 @@ test('the web component resets with its form', async ({ page }) => {
   await page.locator('#form').getByRole('button', { name: 'Reset' }).click();
   await expect(wc).toContainText('This is the web component');
 });
+
+test('the web component is named and focused by its <label for>', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.getByRole('textbox', { name: 'Message' });
+  await expect(editor).toHaveClass(/wysio-content/);
+  await page.getByText('Message', { exact: true }).click();
+  await expect(editor).toBeFocused();
+});

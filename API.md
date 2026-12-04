@@ -49,7 +49,7 @@ New attributes in 1.x get a default, so 1.0 JSON stays valid.
 ### Stable
 
 - `createEditor(target, options)`, the `Editor` class and every field of `EditorOptions`.
-- `Editor` members: `dom`, `view`, `schema`, `state`, `options`, `locale`, `mode`, `isEditable`, `isEmpty`, `getHTML()`, `getJSON()`, `getMarkdown()`, `getText()`, `serialize()`, `setContent()`, `setEditable()`, `setMode()`, `focus()`, `exec()`, `t()`, `hasPlugin()`, `reportError()`, `on()`, `off()`, `destroy()`.
+- `Editor` members: `dom`, `view`, `schema`, `state`, `options`, `locale`, `mode`, `isEditable`, `isEmpty`, `getHTML()`, `getJSON()`, `getMarkdown()`, `getText()`, `serialize()`, `setContent()`, `setEditable()`, `setAttributes()`, `setMode()`, `focus()`, `exec()`, `t()`, `hasPlugin()`, `reportError()`, `on()`, `off()`, `destroy()`.
 - Events and their arguments: `change`, `focus`, `blur`, `transaction`, `mode`, `error`, `destroy`.
 - `defaultToolbar`, the toolbar item names (README, _Toolbar items_), `'|'` as separator.
 - Plugins: `defaultPlugins` and every built-in plugin export (`bold`, `image()`, `textColor()`, `clearFormattingPlugin`, …), with their names (as used in `removePlugins`) and options.
@@ -76,9 +76,10 @@ New attributes in 1.x get a default, so 1.0 JSON stays valid.
 
 `<wysio-editor>` (`defineWysioElement()`; registered automatically by the CDN builds):
 
-- Attributes: `name`, `value`, `format`, `toolbar` (space- or comma-separated, or `false`), `plugins`, `placeholder`, `locale`, `aria-label`, `readonly`, `disabled`.
-- Properties: `value`, `editor`, `form`, `name`.
-- Events: `change` (bubbles).
+- Attributes: `name`, `value`, `format`, `toolbar` (space- or comma-separated, or `false`), `plugins`, `placeholder`, `locale`, `aria-label`, `readonly`, `disabled`, and `options` (JSON `EditorOptions`, below the other attributes).
+- Properties and methods: `value`, `editor`, `form`, `name`, `focus()`.
+- Events: `change` (bubbles), `ready` (`detail.editor`), `error` (`detail.error`, `detail.info`).
+- Labels: `<label for>` or a wrapping `<label>` names the editor and focuses it.
 - Form-associated (submits `value` under `name`, supports reset, disabled fieldsets and state restore), with a hidden input where `ElementInternals` is missing.
 
 ## 4. CSS

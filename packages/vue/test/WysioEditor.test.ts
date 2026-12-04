@@ -180,6 +180,20 @@ describe('WysioEditor', () => {
     expect(editor.dom.style.getPropertyValue('--wysio-min-height')).toBe('400px');
   });
 
+  it('applies attributes, and updates them without recreating the editor', async () => {
+    const wrapper = mount(WysioEditor, {
+      props: { modelValue: '<p>a</p>', attributes: { spellcheck: 'false' } },
+    });
+    const editor = editorOf(wrapper);
+    expect(editor.view.dom.getAttribute('spellcheck')).toBe('false');
+    await wrapper.setProps({ attributes: { 'aria-invalid': 'true', 'aria-describedby': 'err' } });
+    expect(editor.view.dom.getAttribute('aria-invalid')).toBe('true');
+    expect(editor.view.dom.hasAttribute('spellcheck')).toBe(false);
+    await wrapper.setProps({ attributes: undefined });
+    expect(editor.view.dom.hasAttribute('aria-invalid')).toBe(false);
+    expect(wrapper.emitted('ready')).toHaveLength(1);
+  });
+
   it('re-emits focus, blur and error', async () => {
     const wrapper = mount(WysioEditor, {
       props: { options: { upload: () => Promise.reject(new Error('nope')) } },
