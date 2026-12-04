@@ -1,6 +1,6 @@
 {
   "name": "@wysio/vue",
-  "version": "0.1.0-alpha.3",
+  "version": "1.0.0-rc.0",
   "description": "Vue 3 component for Wysio Editor, the ProseMirror-based WYSIWYG editor.",
   "license": "MIT",
   "author": "EveraertCooreman",
@@ -48,7 +48,7 @@
     "vue": "^3.3.0"
   },
   "dependencies": {
-    "wysio": "^0.2.0-alpha.7"
+    "wysio": "^1.0.0-rc.0"
   },
   "devDependencies": {
     "@vue/test-utils": "^2.6.0",

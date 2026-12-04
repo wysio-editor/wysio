@@ -1,5 +1,15 @@
 # @wysio/vue
 
+## 1.0.0-rc.0
+
+### Major Changes
+
+- First release candidate for 1.0. The API is frozen: [`API.md`](https://github.com/wysio-editor/wysio/blob/main/API.md) lists what 1.x keeps stable (stored HTML and JSON, the JavaScript and plugin API, the web component, CSS variables and classes, and the Vue and React components). Until 1.0.0 only fixes go in.
+
+### Patch Changes
+
+- Updated dependencies: wysio@1.0.0-rc.0
+
 ## 0.1.0-alpha.3
 
 ### Minor Changes
