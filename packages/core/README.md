@@ -4,6 +4,8 @@ Core package of [Wysio Editor](https://www.wysio-editor.com): a ProseMirror-base
 
 > Under active development. Not ready for production use yet.
 
+> What 1.0 keeps stable (stored HTML and JSON, the JS API, CSS variables, the web component) is listed in [API.md](https://github.com/wysio-editor/wysio/blob/main/API.md).
+
 ## Usage
 
 ```ts
